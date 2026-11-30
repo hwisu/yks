@@ -4,7 +4,7 @@
       <verify-metadata>true</verify-metadata>
       <verify-signatures>false</verify-signatures>
       <trusted-artifacts>
-         <trust group="dev.yks" name="yks" version="0.2.20" reason="Release consumer verifies the artifact produced by this repository; its manifest embeds the release commit so its checksum cannot be committed without a hash cycle."/>
+         <trust group="dev.yks" name="yks" version="0.2.21" reason="Release consumer verifies the artifact produced by this repository; its manifest embeds the release commit so its checksum cannot be committed without a hash cycle."/>
          <trust file=".*-javadoc[.]jar" regex="true" reason="IDE/LSP sync downloads documentation; builds never consume it."/>
          <trust file=".*-sources[.]jar" regex="true" reason="IDE/LSP sync downloads sources; builds never consume them."/>
       </trusted-artifacts>

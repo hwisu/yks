@@ -7,7 +7,7 @@ such as cursors and online status separately.
 
 ## Installation
 
-To install YKS `0.2.20` from GitHub Packages, store a classic
+To install YKS `0.2.21` from GitHub Packages, store a classic
 personal access token with `read:packages` in `~/.gradle/gradle.properties`.
 
 ```properties
@@ -34,7 +34,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 // build.gradle.kts
-dependencies { implementation("dev.yks:yks:0.2.20") }
+dependencies { implementation("dev.yks:yks:0.2.21") }
 ```
 
 ## Synchronize two documents

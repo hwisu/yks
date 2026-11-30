@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.21 — 2026-11-30
+
+- Kept the original exception from `undoContentIds` when closing its temporary `UndoManager` also throws. The close failure is now attached as a suppressed exception instead of replacing it.
+- Reformatted the Kotlin sources with ktlint in IntelliJ IDEA style, configured in `.editorconfig`. Public API and behavior are unchanged.
+- Fixed kotlin-lsp project import. Dependency verification trusts the `-sources` and `-javadoc` jars it downloads, and test and benchmark sources compile in explicit API mode like the main sources.
+- Hardened the workflows. Checkouts no longer persist credentials, release builds run without Gradle, npm, or Rust caches, and the release version reaches scripts through the environment.
+
 ## 0.2.20 — 2026-11-21
 
 - Scoped undo and redo to individual items in mixed transactions. Undoing an edit to one shared type preserves edits to other types in the same transaction.
