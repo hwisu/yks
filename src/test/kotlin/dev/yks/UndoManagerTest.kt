@@ -787,7 +787,7 @@ internal class UndoManagerTest {
         assertEquals("", text.toString())
         assertEquals(null, undoManager.currStackItem)
         assertEquals(UndoStackItemType.Undo, poppedEvents.single().type)
-        assertTrue(poppedEvents.single().origin === undoManager)
+        assertSame(undoManager, poppedEvents.single().origin)
         assertTrue(poppedEvents.single().changedParentTypes.contains(text))
         assertEquals(2, addedEvents.size)
         assertEquals(UndoStackItemType.Redo, addedEvents.last().type)

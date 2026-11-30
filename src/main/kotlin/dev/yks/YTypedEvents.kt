@@ -6,7 +6,7 @@ package dev.yks
  * Kotlin's existing `observe { YEvent -> ... }` ABI is intentionally retained. Call
  * [observeTyped] when the shared type's concrete event/delta shape is useful.
  */
-public sealed class YTypedEvent<out T : AbstractYType> protected constructor(
+public sealed class YTypedEvent<out T : AbstractYType>(
     public val rawEvent: YEvent,
 ) {
     public abstract val target: T
@@ -133,7 +133,7 @@ public data class YEventChanges<out D>(
     public companion object {
         @JvmStatic
         @JvmSynthetic
-        @JvmName("copy\$default")
+        @JvmName($$"copy$default")
         public fun <D> copySetDefault(
             self: YEventChanges<D>,
             added: Set<Item>?,
@@ -151,7 +151,7 @@ public data class YEventChanges<out D>(
 
         @JvmStatic
         @JvmSynthetic
-        @JvmName("copy\$default")
+        @JvmName($$"copy$default")
         public fun <D> copyIdSetDefault(
             self: YEventChanges<D>,
             added: IdSet?,

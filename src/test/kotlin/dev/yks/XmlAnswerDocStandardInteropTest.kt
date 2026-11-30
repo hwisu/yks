@@ -28,7 +28,11 @@ internal class XmlAnswerDocStandardInteropTest {
             fragment.pushTypes(listOf(paragraph("Ktor 동기화 𠮷")))
         }
         incremental.forEach(restored::applyUpdate)
-        val inputs = listOf(update) + incremental + restored.encodeStateAsUpdate()
+        val inputs = buildList {
+            add(update)
+            addAll(incremental)
+            add(restored.encodeStateAsUpdate())
+        }
         val compacted = mergeUpdates(inputs)
         val compactedDocument = createDocFromUpdate(compacted)
 
@@ -78,7 +82,7 @@ internal class XmlAnswerDocStandardInteropTest {
                 .redirectError(ProcessBuilder.Redirect.INHERIT)
                 .start()
             val lines = process.inputStream.bufferedReader().readLines()
-            assertTrue(process.waitFor() == 0, lines.joinToString("\n"))
+            assertEquals(0, process.waitFor(), lines.joinToString("\n"))
             val inputs = lines.filter(String::isNotBlank).map(Base64.getDecoder()::decode)
 
             listOf(
@@ -135,7 +139,7 @@ internal class XmlAnswerDocStandardInteropTest {
                 .redirectError(ProcessBuilder.Redirect.INHERIT)
                 .start()
             val lines = process.inputStream.bufferedReader().readLines()
-            assertTrue(process.waitFor() == 0, lines.joinToString("\n"))
+            assertEquals(0, process.waitFor(), lines.joinToString("\n"))
             val inputs = lines.filter(String::isNotBlank).map(Base64.getDecoder()::decode)
 
             val merged = mergeUpdates(inputs)
@@ -174,13 +178,19 @@ internal class XmlAnswerDocStandardInteropTest {
                     .redirectError(ProcessBuilder.Redirect.INHERIT)
                     .start()
                 val lines = process.inputStream.bufferedReader().readLines()
-                assertTrue(process.waitFor() == 0, lines.joinToString("\n"))
+                assertEquals(0, process.waitFor(), lines.joinToString("\n"))
                 val inputs = lines.filter(String::isNotBlank).map(Base64.getDecoder()::decode)
                 val incremental = inputs.drop(1).dropLast(1)
 
                 compacted = mergeUpdates(listOf(compacted) + incremental)
                 compacted = mergeUpdates(listOf(compacted))
-                compacted = mergeUpdates(listOf(compacted) + incremental + compacted)
+                compacted = mergeUpdates(
+                    buildList {
+                        add(compacted)
+                        addAll(incremental)
+                        add(compacted)
+                    },
+                )
 
                 val restored = createDocFromUpdate(compacted)
                 assertTrue(restored.getXmlFragment("42").toString().contains("Ktor 수정"))

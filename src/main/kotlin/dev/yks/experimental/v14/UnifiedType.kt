@@ -236,18 +236,17 @@ public class DeltaMark internal constructor(
 @ExperimentalYjs14Api
 public sealed interface ChildOp {
     public class InsertText internal constructor(
-        text: String,
+        public val text: String,
         formats: Map<String, YValue>,
         public val attribution: DeltaAttribution? = null,
     ) : ChildOp {
-        public val text: String = text
         public val formats: Map<String, YValue> = formats.toSortedMap()
 
         override fun equals(other: Any?): Boolean =
             other is InsertText &&
                 text == other.text && formats == other.formats && attribution == other.attribution
 
-        override fun hashCode(): Int = 31 * (31 * text.hashCode() + formats.hashCode()) + (attribution?.hashCode() ?: 0)
+        override fun hashCode(): Int = 31 * (31 * text.hashCode() + formats.hashCode()) + attribution.hashCode()
 
         override fun toString(): String = "InsertText(text=$text, formats=$formats, attribution=$attribution)"
     }
@@ -265,7 +264,7 @@ public sealed interface ChildOp {
                 values == other.values && formats == other.formats && attribution == other.attribution
 
         override fun hashCode(): Int =
-            31 * (31 * values.hashCode() + formats.hashCode()) + (attribution?.hashCode() ?: 0)
+            31 * (31 * values.hashCode() + formats.hashCode()) + attribution.hashCode()
 
         override fun toString(): String = "InsertValues(values=$values, formats=$formats, attribution=$attribution)"
     }
@@ -339,7 +338,7 @@ public class Delta internal constructor(
             marks == other.marks && deletedMarkIds == other.deletedMarkIds
 
     override fun hashCode(): Int =
-        31 * (31 * (31 * (31 * (name?.hashCode() ?: 0) + attributes.hashCode()) + children.hashCode()) +
+        31 * (31 * (31 * (31 * name.hashCode() + attributes.hashCode()) + children.hashCode()) +
             marks.hashCode()) + deletedMarkIds.hashCode()
 
     override fun toString(): String =
@@ -719,6 +718,7 @@ public class Type(public val delegate: AbstractYType) {
     public val kind: RootKind get() = delegate.kind
 
     /** Nominal schema marker used by the rc.25+ Node surface. */
+    @Suppress("PropertyName") // Mirrors the Yjs export name.
     public val `$type`: dev.yks.YTypeSchema<Node> get() = Yjs14SchemaMarkers.`$nodeAny`
 
     /** @y/y node name. Root storage keys remain available as [storageName]. */

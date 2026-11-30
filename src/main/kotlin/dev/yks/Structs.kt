@@ -239,7 +239,7 @@ public fun iterateStructsWithoutSplits(
 }
 
 public fun tryToMergeWithLefts(structs: MutableList<AbstractStruct>, pos: Int): Int {
-    require(pos in 0 until structs.size) { "pos is out of bounds" }
+    require(pos in structs.indices) { "pos is out of bounds" }
     var i = pos
     while (i > 0) {
         val right = structs[i]
@@ -335,6 +335,7 @@ public fun createInsertSliceFromStructs(
     return idItems
 }
 
+@Suppress("FunctionName") // Mirrors the Yjs export name.
 public fun _createInsertSliceFromStructs(
     structs: List<AbstractStruct>,
     filterDeleted: Boolean = false,

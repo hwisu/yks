@@ -366,7 +366,7 @@ internal class YDocTest {
         val events = mutableListOf<TransactionEvent>()
 
         doc.observeBeforeTransactions { event ->
-            assertTrue(event.doc === doc)
+            assertSame(doc, event.doc)
             event.meta["phase"] = "before"
         }
         doc.observeBeforeObserverCalls { event ->

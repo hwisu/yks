@@ -88,7 +88,7 @@ internal class YSchemaTest {
         assertSame(doc, narrowedDoc)
         assertSame(type, narrowedType)
         assertSame(baseRenderer, narrowedRenderer)
-        assertSame(Yjs14SchemaMarkers.`$ytypeAny`, Yjs14SchemaMarkers.`$ytype`())
+        assertSame(Yjs14SchemaMarkers.`$ytype`(), Yjs14SchemaMarkers.`$ytypeAny`)
         assertFalse(Yjs14SchemaMarkers.`$ytypeAny`.check(type.delegate))
     }
 }

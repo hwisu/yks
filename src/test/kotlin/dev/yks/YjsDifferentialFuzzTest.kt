@@ -6,7 +6,6 @@ import java.util.Base64
 import kotlin.io.path.absolutePathString
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
@@ -28,7 +27,7 @@ internal class YjsDifferentialFuzzTest {
             .redirectErrorStream(true)
             .start()
         val output = process.inputStream.bufferedReader().readText()
-        assertTrue(process.waitFor() == 0, "upstream fuzz generator failed:\n$output")
+        assertEquals(0, process.waitFor(), "upstream fuzz generator failed:\n$output")
         return corpus
     }
 

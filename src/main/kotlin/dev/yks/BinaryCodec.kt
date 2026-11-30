@@ -312,7 +312,7 @@ public class BinaryEncoder {
 
 public class BinaryDecoder private constructor(
     private val bytes: ByteArray,
-    private val start: Int,
+    start: Int,
     private val limit: Int,
 ) {
     public constructor(bytes: ByteArray) : this(bytes, 0, bytes.size)

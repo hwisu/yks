@@ -12,6 +12,7 @@ public fun interface YXmlDomHook {
 
 /** JVM adaptation of the internal DOM-binding association callback used by Yjs. */
 public fun interface YXmlDomBinding {
+    @Suppress("FunctionName") // Mirrors the Yjs export name.
     public fun _createAssociation(node: Node, type: AbstractYType)
 }
 
@@ -39,7 +40,7 @@ public class YXmlText(
     public val typeRef: Int get() = YXmlTextRefID
     public val legacyTypeRef: Int get() = typeRef
 
-    internal override fun toValue(): YXmlNodeValue =
+    override fun toValue(): YXmlNodeValue =
         YXmlNodeValue.Text(text, normalizeTextAttributes(attributes))
 
     override fun clone(): YXmlText = YXmlText(text, attributes)
@@ -66,7 +67,7 @@ internal class YXmlSnapshotText(
 ) : YXmlNode() {
     private val plainText: String = delta.ops.joinToString(separator = "") { op -> op.insert as? String ?: "" }
 
-    internal override fun toValue(): YXmlNodeValue = YXmlNodeValue.Text(plainText)
+    override fun toValue(): YXmlNodeValue = YXmlNodeValue.Text(plainText)
 
     override fun clone(): YXmlNode = YXmlSnapshotText(YTextDelta(delta.ops))
 
@@ -81,7 +82,7 @@ internal class YXmlSnapshotText(
     }
 }
 
-public sealed class YXmlSharedType protected constructor(
+public sealed class YXmlSharedType(
     doc: YDoc,
     name: String,
     kind: RootKind,
@@ -824,7 +825,7 @@ public class YXmlElement(public val nodeName: String) : YXmlNode(), Iterable<YXm
         cloned.push(children.map { it.clone() })
     }
 
-    internal override fun toValue(): YXmlNodeValue = YXmlNodeValue.Element(
+    override fun toValue(): YXmlNodeValue = YXmlNodeValue.Element(
         nodeName = nodeName,
         attributes = attributes.toMap(),
         children = children.map { it.toValue() },
@@ -1182,25 +1183,25 @@ public class YXmlFragment internal constructor(doc: YDoc, name: String) :
         if (!isPreliminary) doc.preflightSharedTypes(delta.map { op -> op.insert })
         doc.transact({ transaction ->
             var renderedIndex = 0
-            for (op in delta) {
+            for ((retainCount, inserted, deleteCount, attributes) in delta) {
                 when {
-                    op.retain != null -> renderedIndex += op.retain
-                    op.delete != null -> {
-                        if (op.delete <= 0) continue
+                    retainCount != null -> renderedIndex += retainCount
+                    deleteCount != null -> {
+                        if (deleteCount <= 0) continue
                         val startRendered = renderedIndex.coerceAtLeast(0)
-                        recordRendererAttributedDeletes(transaction, this, startRendered, op.delete, renderer)
+                        recordRendererAttributedDeletes(transaction, this, startRendered, deleteCount, renderer)
                         val index = renderedSequenceIndexToVisibleIndex(this, startRendered, renderer)
                         val rawEnd = renderedSequenceIndexToVisibleIndex(
                             this,
-                            startRendered + op.delete,
+                            startRendered + deleteCount,
                             renderer,
                             clampToEnd = true,
                         )
                         delete(index, rawEnd - index)
                     }
-                    op.insert != null -> {
+                    inserted != null -> {
                         val index = renderedSequenceIndexToVisibleIndex(this, renderedIndex, renderer)
-                        renderedIndex += insertDeltaValues(index, op.insert, op.attributes)
+                        renderedIndex += insertDeltaValues(index, inserted, attributes)
                     }
                 }
             }
@@ -1477,7 +1478,6 @@ internal fun ItemContent.toXmlNode(doc: YDoc): YXmlNode = when (this) {
     is ItemContent.XmlType -> when (val type = doc.typeFromXmlType(this)) {
         is YText -> YXmlText(type.toString())
         is YXmlElementType -> type.toNode()
-        is YXmlTextType -> YXmlText(type.toString())
         is YXmlHook -> YXmlText(type.toString())
         is YXmlFragment -> YXmlText(type.toString())
         else -> YXmlText("[object Object]")
@@ -1772,11 +1772,11 @@ private fun Double.toYjsNumberString(): String {
     if (this == 0.0) return "0"
 
     val magnitude = kotlin.math.abs(this)
-    if (magnitude >= 1e-6 && magnitude < 1e21) {
+    if (magnitude in 1e-6..<1e21) {
         return java.math.BigDecimal.valueOf(this).stripTrailingZeros().toPlainString()
     }
 
-    val value = java.lang.Double.toString(this)
+    val value = toString()
         .lowercase()
         .replace(".0e", "e")
     val exponentIndex = value.indexOf('e')

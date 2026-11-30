@@ -6,6 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotSame
 import kotlin.test.assertTrue
 
 internal class ContentTest {
@@ -76,7 +77,7 @@ internal class ContentTest {
         assertEquals(listOf(type), typeContent.getContent())
         assertIs<ContentType>(copiedType)
         assertIs<YArray>(copiedType.type)
-        assertFalse(copiedType.type === type)
+        assertNotSame(type, copiedType.type)
         assertTrue(copiedType.type.binding is YTypeBinding.Detached)
         assertEquals(emptyList(), copiedType.type.toList())
         assertFalse(typeContent.mergeWith(ContentType(type)))

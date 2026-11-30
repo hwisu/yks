@@ -3,7 +3,7 @@ package dev.yks
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
+import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -234,7 +234,7 @@ internal class PreliminaryTypeParityTest {
         assertFailsWith<IllegalArgumentException> { second.getArray("root").push(reserved) }
         assertTrue(first.store.stateVector().isEmpty())
         assertTrue(second.store.stateVector().isEmpty())
-        assertTrue((reserved.binding as YTypeBinding.Reserved).doc === first)
+        assertSame(first, (reserved.binding as YTypeBinding.Reserved).doc)
     }
 
     @Test
@@ -256,7 +256,7 @@ internal class PreliminaryTypeParityTest {
         val clone = child.clone(doc)
         root.push(clone)
         assertSame(clone, root.get(0))
-        assertFalse(clone === child)
+        assertNotSame(child, clone)
     }
 
     private fun assertStandardV1(update: ByteArray) {

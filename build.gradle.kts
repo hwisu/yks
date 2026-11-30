@@ -14,7 +14,7 @@ dependencyLocking {
     lockMode.set(org.gradle.api.artifacts.dsl.LockMode.STRICT)
 }
 
-val semanticVersionPattern = Regex(
+val semanticVersionPattern: Regex = Regex(
     """^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$""",
 )
 
@@ -41,14 +41,14 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
     explicitApiMode.set(org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode.Strict)
 }
 
-val buildRevision = providers.gradleProperty("buildRevision").getOrElse("uncommitted")
+val buildRevision: String = providers.gradleProperty("buildRevision").getOrElse("uncommitted")
 
 tasks.withType<AbstractArchiveTask>().configureEach {
     isPreserveFileTimestamps = false
     isReproducibleFileOrder = true
 }
 
-val legalNoticeFiles = listOf("LICENSE", "THIRD_PARTY_NOTICES")
+val legalNoticeFiles: List<String> = listOf("LICENSE", "THIRD_PARTY_NOTICES")
 
 tasks.withType<Jar>().configureEach {
     manifest.attributes(
@@ -103,10 +103,10 @@ fun registerReleaseAbiConsumer(
     }
 }
 
-val releaseAbiV028Test = registerReleaseAbiConsumer("0.2.8", "compat.v028.LegacyConsumer")
-val releaseAbiV029Test = registerReleaseAbiConsumer("0.2.9", "compat.v029.CurrentConsumer")
+val releaseAbiV028Test: TaskProvider<JavaExec> = registerReleaseAbiConsumer("0.2.8", "compat.v028.LegacyConsumer")
+val releaseAbiV029Test: TaskProvider<JavaExec> = registerReleaseAbiConsumer("0.2.9", "compat.v029.CurrentConsumer")
 
-val releaseAbiCheck = tasks.register<Exec>("releaseAbiCheck") {
+val releaseAbiCheck: TaskProvider<Exec> = tasks.register<Exec>("releaseAbiCheck") {
     description = "Checks that the current public ABI retains every callable from supported releases."
     group = LifecycleBasePlugin.VERIFICATION_GROUP
     dependsOn("internalDumpKotlinAbi", tasks.compileKotlin)
@@ -135,7 +135,7 @@ tasks.named("check") {
     dependsOn(releaseAbiCheck, releaseAbiV028Test, releaseAbiV029Test)
 }
 
-val consumerSmokeTest = tasks.register<GradleBuild>("consumerSmokeTest") {
+val consumerSmokeTest: TaskProvider<GradleBuild> = tasks.register<GradleBuild>("consumerSmokeTest") {
     description = "Publishes YKS to Maven Local and runs the baseline standalone consumer."
     group = LifecycleBasePlugin.VERIFICATION_GROUP
     dependsOn("publishToMavenLocal")
@@ -147,7 +147,7 @@ val consumerSmokeTest = tasks.register<GradleBuild>("consumerSmokeTest") {
     )
 }
 
-val consumerKotlinCompatibilityTest = tasks.register<Exec>("consumerKotlinCompatibilityTest") {
+val consumerKotlinCompatibilityTest: TaskProvider<Exec> = tasks.register<Exec>("consumerKotlinCompatibilityTest") {
     description = "Consumes the published YKS artifact with Norric's Kotlin compiler baseline."
     group = LifecycleBasePlugin.VERIFICATION_GROUP
     dependsOn("publishToMavenLocal")
@@ -210,7 +210,7 @@ publishing {
     }
 }
 
-val publicationMetadataTest = tasks.register("publicationMetadataTest") {
+val publicationMetadataTest: TaskProvider<Task> = tasks.register("publicationMetadataTest") {
     description = "Verifies license metadata in the Maven POM and published JARs."
     group = LifecycleBasePlugin.VERIFICATION_GROUP
     dependsOn("generatePomFileForMavenJavaPublication", "jar", "sourcesJar")
@@ -234,7 +234,7 @@ val publicationMetadataTest = tasks.register("publicationMetadataTest") {
             tasks.named<Jar>("sourcesJar").get().archiveFile.get().asFile,
         ).forEach { artifact ->
             ZipFile(artifact).use { archive ->
-                expectedNotices.forEach { (name, expectedBytes) ->
+                expectedNotices.forEach { name, expectedBytes ->
                     val path = "META-INF/$name"
                     val entry = checkNotNull(archive.getEntry(path)) {
                         "${artifact.name} is missing $path"
@@ -265,7 +265,7 @@ tasks.withType<org.gradle.api.publish.maven.tasks.PublishToMavenRepository>().co
     }
 }
 
-val performanceSourceSet = sourceSets.create("performance")
+val performanceSourceSet: SourceSet = sourceSets.create("performance")
 performanceSourceSet.compileClasspath += sourceSets["main"].output
 performanceSourceSet.runtimeClasspath += sourceSets["main"].output
 configurations[performanceSourceSet.implementationConfigurationName]
@@ -294,7 +294,7 @@ tasks.register<JavaExec>("performanceBenchmark") {
     }
 }
 
-val jmhSourceSet = sourceSets.create("jmh")
+val jmhSourceSet: SourceSet = sourceSets.create("jmh")
 jmhSourceSet.compileClasspath += sourceSets["main"].output
 jmhSourceSet.runtimeClasspath += sourceSets["main"].output
 configurations[jmhSourceSet.implementationConfigurationName]

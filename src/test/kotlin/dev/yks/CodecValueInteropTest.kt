@@ -4,7 +4,7 @@ import java.math.BigInteger
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.absolutePathString
-import kotlin.test.assertTrue
+import kotlin.test.assertEquals
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
@@ -67,7 +67,7 @@ internal class CodecValueInteropTest {
                 .redirectErrorStream(true)
                 .start()
             val output = process.inputStream.bufferedReader().readText()
-            assertTrue(process.waitFor() == 0, "upstream Yjs rejected codec values ($format):\n$output")
+            assertEquals(0, process.waitFor(), "upstream Yjs rejected codec values ($format):\n$output")
         } finally {
             Files.deleteIfExists(update)
         }
@@ -88,7 +88,7 @@ internal class CodecValueInteropTest {
                 .redirectErrorStream(true)
                 .start()
             val output = process.inputStream.bufferedReader().readText()
-            assertTrue(process.waitFor() == 0, "upstream Yjs rejected large deleted range ($format):\n$output")
+            assertEquals(0, process.waitFor(), "upstream Yjs rejected large deleted range ($format):\n$output")
         } finally {
             Files.deleteIfExists(update)
         }

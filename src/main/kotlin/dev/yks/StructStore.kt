@@ -5,6 +5,7 @@ public data class StructStoreIndex(
     val index: Int,
 )
 
+@Suppress("ArrayInDataClass") // Public data class; changing equals() would change behavior.
 public data class PendingStructs(
     val missing: Map<Long, Long>,
     val update: ByteArray,
@@ -1779,10 +1780,10 @@ private class IndexedSequence(
     private fun firstUndeletedNode(start: Node?): Node? {
         var current = start
         while (current != null) {
-            when {
-                (current.treeLeft?.treeUndeletedCount ?: 0) > 0 -> current = current.treeLeft
+            current = when {
+                (current.treeLeft?.treeUndeletedCount ?: 0) > 0 -> current.treeLeft
                 !current.item.deleted -> return current
-                else -> current = current.treeRight
+                else -> current.treeRight
             }
         }
         return null
@@ -1829,10 +1830,10 @@ private class IndexedSequence(
     private fun lastUndeletedNode(start: Node?): Node? {
         var current = start
         while (current != null) {
-            when {
-                (current.treeRight?.treeUndeletedCount ?: 0) > 0 -> current = current.treeRight
+            current = when {
+                (current.treeRight?.treeUndeletedCount ?: 0) > 0 -> current.treeRight
                 !current.item.deleted -> return current
-                else -> current = current.treeLeft
+                else -> current.treeLeft
             }
         }
         return null

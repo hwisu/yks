@@ -4,7 +4,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 internal class YXmlTest {
@@ -28,7 +30,7 @@ internal class YXmlTest {
         val dom = fragment.toDOM(
             document = domDocument,
             hooks = mapOf("Widget" to YXmlDomHook { domDocument.createElement("custom-widget") }),
-            binding = YXmlDomBinding { node, type -> associations.add(node.nodeName to type) },
+            binding = { node, type -> associations.add(node.nodeName to type) },
         )
 
         assertEquals(org.w3c.dom.Node.DOCUMENT_FRAGMENT_NODE, dom.nodeType)
@@ -515,11 +517,11 @@ internal class YXmlTest {
         fragment.forEach { node, index, type -> fragmentSeenWithType.add("$node@$index:${type === fragment}") }
         element.forEach { node, index, type -> elementSeenWithType.add("$node@$index:${type === element}") }
         fragment.forEachAttr { value, key, type ->
-            assertTrue(type === fragment)
+            assertSame(fragment, type)
             attrSeen.add("fragment:$key=$value")
         }
         element.forEachAttr { value, key, type ->
-            assertTrue(type === element)
+            assertSame(element, type)
             attrSeen.add("element:$key=$value")
         }
 
@@ -563,11 +565,11 @@ internal class YXmlTest {
         val remoteFirst = remoteFragment.getType(0) as YXmlElementType
         val remoteSecond = remoteFragment.getType(1) as YXmlElementType
 
-        assertTrue(fragment.getType(0) === first)
+        assertSame(first, fragment.getType(0))
         assertEquals("<p id=\"one\"></p><p id=\"two\"></p>", remoteFragment.toString())
         assertEquals("p", remoteFirst.nodeName)
         assertEquals("p", remoteSecond.nodeName)
-        assertFalse(remoteFirst.name == remoteSecond.name)
+        assertNotEquals(remoteSecond.name, remoteFirst.name)
 
         remoteSecond.setAttr("id", "remote-two")
         left.applyUpdate(right.encodeStateAsUpdate(left.encodeStateVector()))
@@ -588,7 +590,7 @@ internal class YXmlTest {
         paragraph.push(text, span)
         fragment.push(paragraph)
 
-        assertTrue(paragraph.getType(0) === text)
+        assertSame(text, paragraph.getType(0))
         assertEquals("<p>hello<span class=\"mark\"></span></p>", fragment.toString())
 
         right.applyUpdate(left.encodeStateAsUpdate())
@@ -614,7 +616,7 @@ internal class YXmlTest {
         right.applyUpdate(left.encodeStateAsUpdate())
         val remoteText = right.getXmlFragment("xml").getType(0) as YXmlTextType
 
-        assertTrue(fragment.getType(0) === text)
+        assertSame(text, fragment.getType(0))
         assertEquals("<bold>hello</bold>", fragment.toString())
         assertEquals("<bold>hello</bold>", right.getXmlFragment("xml").toString())
         assertEquals(YTextDelta().insert("hello", mapOf("bold" to true)), remoteText.toDelta())
@@ -639,10 +641,10 @@ internal class YXmlTest {
 
         assertEquals("head", (fragment.get(0) as YXmlText).toJson())
         assertNull(fragment.getType(0))
-        assertTrue(fragment.get(1) === liveElement)
-        assertTrue(fragment.get(2) === liveText)
-        assertTrue(fragment.getType(1) === liveElement)
-        assertTrue(fragment.getType(2) === liveText)
+        assertSame(liveElement, fragment.get(1))
+        assertSame(liveText, fragment.get(2))
+        assertSame(liveElement, fragment.getType(1))
+        assertSame(liveText, fragment.getType(2))
 
         val arrayValues = fragment.toArray()
         val listValues = fragment.toList()
@@ -651,13 +653,13 @@ internal class YXmlTest {
         val deltaValues = fragment.toDelta().single().insert!!
 
         assertEquals("head", (arrayValues[0] as YXmlText).toJson())
-        assertTrue(arrayValues[1] === liveElement)
-        assertTrue(listValues[2] === liveText)
-        assertTrue(slicedValues[0] === liveElement)
-        assertTrue(slicedValues[1] === liveText)
-        assertTrue(iteratedValues[1] === liveElement)
-        assertTrue(deltaValues[1] === liveElement)
-        assertTrue(deltaValues[2] === liveText)
+        assertSame(liveElement, arrayValues[1])
+        assertSame(liveText, listValues[2])
+        assertSame(liveElement, slicedValues[0])
+        assertSame(liveText, slicedValues[1])
+        assertSame(liveElement, iteratedValues[1])
+        assertSame(liveElement, deltaValues[1])
+        assertSame(liveText, deltaValues[2])
 
         assertEquals(listOf("static@0", "element@1", "text@2"), fragment.map { value, index ->
             "${xmlAccessorLabel(value, liveElement, liveText)}@$index"
@@ -699,8 +701,8 @@ internal class YXmlTest {
         assertTrue(section.prevSibling is YXmlText)
         assertTrue(section.nextSibling is YXmlElement)
         assertTrue(liveText.prevSibling is YXmlText)
-        assertTrue(liveText.nextSibling === span)
-        assertTrue(span.prevSibling === liveText)
+        assertSame(span, liveText.nextSibling)
+        assertSame(liveText, span.prevSibling)
         assertNull(span.nextSibling)
 
         assertEquals(
@@ -744,10 +746,10 @@ internal class YXmlTest {
 
         assertEquals("head", (element.get(0) as YXmlText).toJson())
         assertNull(element.getType(0))
-        assertTrue(element.get(1) === liveText)
-        assertTrue(element.get(2) === liveSpan)
-        assertTrue(element.getType(1) === liveText)
-        assertTrue(element.getType(2) === liveSpan)
+        assertSame(liveText, element.get(1))
+        assertSame(liveSpan, element.get(2))
+        assertSame(liveText, element.getType(1))
+        assertSame(liveSpan, element.getType(2))
 
         val arrayValues = element.toArray()
         val listValues = element.toList()
@@ -756,13 +758,13 @@ internal class YXmlTest {
         val deltaValues = element.toDelta().single().insert!!
 
         assertEquals("head", (arrayValues[0] as YXmlText).toJson())
-        assertTrue(arrayValues[1] === liveText)
-        assertTrue(listValues[2] === liveSpan)
-        assertTrue(slicedValues[0] === liveText)
-        assertTrue(slicedValues[1] === liveSpan)
-        assertTrue(iteratedValues[1] === liveText)
-        assertTrue(deltaValues[1] === liveText)
-        assertTrue(deltaValues[2] === liveSpan)
+        assertSame(liveText, arrayValues[1])
+        assertSame(liveSpan, listValues[2])
+        assertSame(liveText, slicedValues[0])
+        assertSame(liveSpan, slicedValues[1])
+        assertSame(liveText, iteratedValues[1])
+        assertSame(liveText, deltaValues[1])
+        assertSame(liveSpan, deltaValues[2])
     }
 
     private fun xmlAccessorLabel(value: Any?, liveElement: YXmlElementType, liveText: YXmlTextType): String = when {

@@ -3,10 +3,13 @@ package dev.yks
 import java.util.Collections
 
 public const val rendererType: String = "y:r"
+// Mirrors the Yjs export name; a const would drop the JVM getter.
+@Suppress("MayBeConstant", "ObjectPropertyName")
 public val `$renderer`: String = rendererType
 
 /** Yjs 14 RC naming for the renderer/attribution-manager protocol. */
 public const val attributionManagerType: String = "y:am"
+@Suppress("ObjectPropertyName") // Mirrors the Yjs export name.
 public val `$attributionManager`: (Any?) -> Boolean = rendererSchema
 
 public data class AttributionSchemaField(
@@ -100,6 +103,7 @@ public abstract class AbstractRenderer {
     /** Typed Yjs 14 schema marker. The string [type] and [`$type`] remain as legacy ABI aliases. */
     public open val schema: YTypeSchema<AbstractRenderer> get() = rendererSchema
     public open val type: String get() = rendererType
+    @Suppress("PropertyName") // Mirrors the Yjs export name.
     public open val `$type`: String get() = rendererType
 
     public open fun hasItem(item: ItemStruct): Boolean =
@@ -328,12 +332,8 @@ public class AttributionsRenderer(
 
     override fun contentLength(item: ItemStruct): Long {
         if (!item.countable) return 0
-        val visible = rendered
-        return if (visible == null) {
-            if (item.deleted) renderAs.coveredLength(item.id.client, item.id.clock, item.length) else item.length
-        } else {
-            visible.coveredLength(item.id.client, item.id.clock, item.length)
-        }
+        return rendered?.coveredLength(item.id.client, item.id.clock, item.length)
+            ?: if (item.deleted) renderAs.coveredLength(item.id.client, item.id.clock, item.length) else item.length
     }
 }
 
@@ -749,20 +749,20 @@ public class SnapshotRenderer(
         if ((nextSnapshot.sv[client] ?: 0) <= clock) return
         val slice = attrs.slice(client, clock, content.getLength())
         var remaining = if (slice.size == 1) content else content.copy()
-        for (range in slice) {
-            if ((nextSnapshot.sv[client] ?: 0) <= range.clock) continue
+        for ((rangeClock, rangeLen, rangeAttrs) in slice) {
+            if ((nextSnapshot.sv[client] ?: 0) <= rangeClock) continue
             val current = remaining
-            if (range.len < current.getLength()) {
-                remaining = current.splice(range.len)
+            if (rangeLen < current.getLength()) {
+                remaining = current.splice(rangeLen)
             }
-            val rangeDeleted = nextSnapshot.ds.hasId(Id(client, range.clock))
-            if (renderBehavior != 0 || !rangeDeleted || range.attrs?.isNotEmpty() == true) {
+            val rangeDeleted = nextSnapshot.ds.hasId(Id(client, rangeClock))
+            if (renderBehavior != 0 || !rangeDeleted || rangeAttrs?.isNotEmpty() == true) {
                 val attrsWithoutChange = when {
-                    range.attrs == null -> null
-                    range.attrs.isEmpty() -> null
-                    else -> range.attrs.filterNot { attr -> attr.name == "change" }
+                    rangeAttrs == null -> null
+                    rangeAttrs.isEmpty() -> null
+                    else -> rangeAttrs.filterNot { attr -> attr.name == "change" }
                 }
-                contents.add(AttributedContent(current, range.clock, rangeDeleted, attrsWithoutChange, renderBehavior))
+                contents.add(AttributedContent(current, rangeClock, rangeDeleted, attrsWithoutChange, renderBehavior))
             }
         }
     }

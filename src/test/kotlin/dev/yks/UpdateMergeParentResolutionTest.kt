@@ -132,7 +132,7 @@ internal class UpdateMergeParentResolutionTest {
     private fun ByteArray.hasLegacyMagic(): Boolean =
         size >= 3 && this[0] == 'Y'.code.toByte() && this[1] == 'K'.code.toByte() && this[2] == 'S'.code.toByte()
 
-    private data class NestedMapUpdates(
+    private class NestedMapUpdates(
         val baselineV1: ByteArray,
         val incrementalV1: ByteArray,
         val baselineV2: ByteArray,

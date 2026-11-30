@@ -17,6 +17,8 @@ import dev.yks.ydocSchema
  * string aliases until a major release.
  */
 @ExperimentalYjs14Api
+// Member names mirror the Yjs 14 `$`-prefixed schema exports.
+@Suppress("FunctionName", "ObjectPropertyName")
 public object Yjs14SchemaMarkers {
     @JvmField
     public val `$doc`: YTypeSchema<YDoc> = ydocSchema

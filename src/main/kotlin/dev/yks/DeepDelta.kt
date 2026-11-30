@@ -84,14 +84,14 @@ internal fun renderUnifiedSequenceContent(
         unifiedFormatAttributionsByTarget(type, options)
     }
     return buildList {
-        for (rendered in renderSequenceItems(type, type.kind, options)) {
-            if (rendered.action != RenderedDeltaAction.Insert) continue
-            val content = rendered.content.content
+        for ((item, attributed, action) in renderSequenceItems(type, type.kind, options)) {
+            if (action != RenderedDeltaAction.Insert) continue
+            val content = attributed.content
             val attribution = createAttributionFromAttributionItems(
-                rendered.content.attrs,
-                rendered.content.deleted,
-            ).orEmpty().mergeTextAttribution(formatAttributions[rendered.item.id].orEmpty())
-            val formats = rendered.item.textAttributesForDeepDelta(type.doc, options)
+                attributed.attrs,
+                attributed.deleted,
+            ).orEmpty().mergeTextAttribution(formatAttributions[item.id].orEmpty())
+            val formats = item.textAttributesForDeepDelta(type.doc, options)
             add(
                 UnifiedRenderedSequenceContent(
                     text = (content as? ContentString)?.str,
@@ -185,7 +185,7 @@ public fun YDoc.toDeltaDeep(renderer: AbstractRenderer = baseRenderer): YDocDeep
 
 public fun YDoc.applyDeltaDeep(delta: YDocDeepDelta, origin: Any? = null) {
     transact(origin = origin) {
-        delta.roots.toSortedMap().forEach { (name, rootDelta) ->
+        delta.roots.entries.sortedBy { it.key }.forEach { (name, rootDelta) ->
             when (rootDelta) {
                 is YArrayDeepDelta -> getArray(name).applyDeltaDeep(rootDelta)
                 is YTextDeepDelta -> getText(name).applyDeltaDeep(rootDelta)
@@ -331,7 +331,7 @@ private fun textFormatAttributionsByTarget(
                 val changedKeys = format.changedKeysAt(index - start)
                 if (changedKeys.isEmpty()) continue
                 val renderedFormatAttribution = renderedFormatContents
-                    .map { content -> format.formatAttribution(changedKeys, content.attrs, content.deleted) }
+                    .map { content -> formatAttribution(changedKeys, content.attrs, content.deleted) }
                     .fold(emptyMap<String, Any?>()) { merged, attribution ->
                         merged.mergeTextAttribution(attribution)
                     }
@@ -392,7 +392,7 @@ private fun nativeFormatAttribution(
     return mapOf("format" to mapOf(key to by))
 }
 
-private fun ItemContent.TextFormat.formatAttribution(
+private fun formatAttribution(
     keys: Set<String>,
     attrs: List<ContentAttribute>?,
     deleted: Boolean,
@@ -535,7 +535,7 @@ private fun ItemContent.toXmlDeepDeltaValue(doc: YDoc, options: DeepDeltaRenderO
 
 internal fun YXmlNode.toXmlElementDeepDeltaChildValue(
     options: DeepDeltaRenderOptions = DeepDeltaRenderOptions(),
-): Any? = when (this) {
+): Any = when (this) {
     is YXmlSnapshotText -> clone()
     is YXmlText -> {
         val text = toJson()

@@ -8,9 +8,9 @@ pluginManagement {
     }
 }
 
-val yksRepositoryUrl = providers.gradleProperty("yksRepositoryUrl").orNull?.takeIf { it.isNotBlank() }
-val githubActor = providers.environmentVariable("GITHUB_ACTOR").orNull
-val githubToken = providers.environmentVariable("GITHUB_TOKEN").orNull
+val yksRepositoryUrl: String? = providers.gradleProperty("yksRepositoryUrl").orNull?.takeIf { it.isNotBlank() }
+val githubActor: String? = providers.environmentVariable("GITHUB_ACTOR").orNull
+val githubToken: String? = providers.environmentVariable("GITHUB_TOKEN").orNull
 
 if (yksRepositoryUrl != null) {
     require(!githubActor.isNullOrBlank()) {

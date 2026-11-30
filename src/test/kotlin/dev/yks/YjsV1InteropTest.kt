@@ -958,8 +958,8 @@ internal class YjsV1InteropTest {
 
         applyUpdate(doc, fixture("subdoc-duplicate-guid-v1"))
         val repeated = doc.getArray("subs").toList().map { value -> value as YDoc }
-        assertTrue(children[0] === repeated[0])
-        assertTrue(children[1] === repeated[1])
+        assertSame(repeated[0], children[0])
+        assertSame(repeated[1], children[1])
     }
 
     @Test
@@ -1284,7 +1284,7 @@ internal class YjsV1InteropTest {
             val output = process.inputStream.bufferedReader().readText()
             val exitCode = process.waitFor()
 
-            assertTrue(exitCode == 0, "upstream Yjs rejected the Kotlin update:\n$output")
+            assertEquals(0, exitCode, "upstream Yjs rejected the Kotlin update:\n$output")
         } finally {
             Files.deleteIfExists(update)
         }
@@ -1304,7 +1304,7 @@ internal class YjsV1InteropTest {
                 .redirectErrorStream(true)
                 .start()
             val output = process.inputStream.bufferedReader().readText()
-            assertTrue(process.waitFor() == 0, "upstream Yjs rejected the Kotlin V2 update:\n$output")
+            assertEquals(0, process.waitFor(), "upstream Yjs rejected the Kotlin V2 update:\n$output")
         } finally {
             Files.deleteIfExists(update)
         }
@@ -1323,7 +1323,7 @@ internal class YjsV1InteropTest {
                 .redirectErrorStream(true)
                 .start()
             val output = process.inputStream.bufferedReader().readText()
-            assertTrue(process.waitFor() == 0, "upstream Yjs rejected the Kotlin V2 sequence:\n$output")
+            assertEquals(0, process.waitFor(), "upstream Yjs rejected the Kotlin V2 sequence:\n$output")
         } finally {
             paths.forEach(Files::deleteIfExists)
         }
@@ -1346,7 +1346,7 @@ internal class YjsV1InteropTest {
                 .start()
             val output = process.inputStream.bufferedReader().readText()
             val exitCode = process.waitFor()
-            assertTrue(exitCode == 0, "upstream Yjs rejected the Kotlin update sequence:\n$output")
+            assertEquals(0, exitCode, "upstream Yjs rejected the Kotlin update sequence:\n$output")
         } finally {
             paths.forEach(Files::deleteIfExists)
         }

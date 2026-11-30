@@ -3,8 +3,8 @@ plugins {
     application
 }
 
-val yksVersion = providers.gradleProperty("yksVersion").getOrElse("0.2.20-SNAPSHOT")
-val consumerKotlinVersion = providers.gradleProperty("consumerKotlinVersion").getOrElse("2.4.21")
+val yksVersion: String = providers.gradleProperty("yksVersion").getOrElse("0.2.20-SNAPSHOT")
+val consumerKotlinVersion: String = providers.gradleProperty("consumerKotlinVersion").getOrElse("2.4.21")
 
 kotlin {
     jvmToolchain(21)

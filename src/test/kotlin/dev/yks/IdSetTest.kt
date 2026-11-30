@@ -128,7 +128,7 @@ internal class IdSetTest {
 
         assertEquals(IdRange(6, 1), ranges.first().copyWith(6, 1))
         assertEquals(emptyList(), ranges.first().attrs)
-        assertEquals(createMaybeIdRange(5, 2, false), MaybeIdRange(5, 2, false))
+        assertEquals(MaybeIdRange(5, 2, false), createMaybeIdRange(5, 2, false))
         assertEquals(0, findIndexInIdRanges(ranges, 2))
         assertEquals(0, findIndexInIdRanges(ranges, 4))
         assertEquals(1, findIndexInIdRanges(ranges, 9))

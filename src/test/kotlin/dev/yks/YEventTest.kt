@@ -898,7 +898,7 @@ internal class YEventTest {
         val (event, transaction) = seen.single()
         assertSame(event.transaction, transaction)
         assertEquals("direct-origin", transaction?.origin)
-        assertTrue(transaction?.adds(1, 0) == true)
+        assertEquals(true, transaction?.adds(1, 0))
         assertEquals(listOf(YArrayDeltaOp(insert = listOf("a"))), event.arrayDelta)
     }
 

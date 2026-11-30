@@ -70,6 +70,7 @@ public class YRootSchemaRegistry(
 
 /** A configured schema disagrees with concrete root metadata already known to the document. */
 public class YRootSchemaConflictException(
+    @Suppress("CanBeParameter") // Public API for callers handling the conflict.
     public val rootName: String,
     detail: String,
 ) : YksException("root schema conflict for '$rootName': $detail")

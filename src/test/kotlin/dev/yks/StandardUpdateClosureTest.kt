@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Tag
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /** Verifies that strict update utilities remain closed over genuine upstream Yjs wire updates. */
 internal class StandardUpdateClosureTest {
@@ -108,7 +107,7 @@ internal class StandardUpdateClosureTest {
             rows.forEach(writer::appendLine)
         }
         val output = process.inputStream.bufferedReader().readText()
-        assertTrue(process.waitFor() == 0, output)
+        assertEquals(0, process.waitFor(), output)
     }
 
     private fun fixtures(suffix: String): List<Path> = Files.list(fixtureDirectory).use { paths ->

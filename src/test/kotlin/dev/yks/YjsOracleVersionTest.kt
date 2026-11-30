@@ -3,7 +3,6 @@ package dev.yks
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
 @Tag("yjs-interop")
@@ -17,7 +16,7 @@ internal class YjsOracleVersionTest {
             .start()
         val output = process.inputStream.bufferedReader().readText()
 
-        assertTrue(process.waitFor() == 0, output)
+        assertEquals(0, process.waitFor(), output)
         assertEquals("13.6.33", installedYjsVersion(projectDirectory))
     }
 

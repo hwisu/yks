@@ -247,10 +247,12 @@ public fun insertIntoIdSet(dest: IdSet, src: IdSet) {
     src.ranges().forEach { (client, range) -> dest.add(client, range.clock, range.len) }
 }
 
+@Suppress("FunctionName") // Mirrors the Yjs export name.
 public fun _deleteRangeFromIdSet(set: IdSet, client: Long, clock: Long, len: Long) {
     set.delete(client, clock, len)
 }
 
+@Suppress("FunctionName") // Mirrors the Yjs export name.
 public fun _deleteRangeFromIdSet(set: IdMap, client: Long, clock: Long, len: Long) {
     set.delete(client, clock, len)
 }
@@ -269,8 +271,10 @@ public fun diffIdSet(set: IdSet, exclude: IdSet): IdSet {
 
 public fun diffIdSet(set: IdSet, exclude: IdMap): IdSet = diffIdSet(set, createIdSetFromIdMap(exclude))
 
+@Suppress("FunctionName") // Mirrors the Yjs export name.
 public fun _diffSet(set: IdSet, exclude: IdSet): IdSet = diffIdSet(set, exclude)
 
+@Suppress("FunctionName") // Mirrors the Yjs export name.
 public fun _diffSet(set: IdSet, exclude: IdMap): IdSet = diffIdSet(set, exclude)
 
 public fun intersectSets(left: IdSet, right: IdSet): IdSet {
@@ -285,8 +289,10 @@ public fun intersectSets(left: IdSet, right: IdSet): IdSet {
 
 public fun intersectSets(left: IdSet, right: IdMap): IdSet = intersectSets(left, createIdSetFromIdMap(right))
 
+@Suppress("FunctionName") // Mirrors the Yjs export name.
 public fun _intersectSets(left: IdSet, right: IdSet): IdSet = intersectSets(left, right)
 
+@Suppress("FunctionName") // Mirrors the Yjs export name.
 public fun _intersectSets(left: IdSet, right: IdMap): IdSet = intersectSets(left, right)
 
 public fun writeIdSet(encoder: BinaryEncoder, idSet: IdSet) {
@@ -805,8 +811,10 @@ public fun diffIdMap(idMap: IdMap, exclude: IdSet): IdMap {
 
 public fun diffIdMap(idMap: IdMap, exclude: IdMap): IdMap = diffIdMap(idMap, createIdSetFromIdMap(exclude))
 
+@Suppress("FunctionName") // Mirrors the Yjs export name.
 public fun _diffSet(set: IdMap, exclude: IdSet): IdMap = diffIdMap(set, exclude)
 
+@Suppress("FunctionName") // Mirrors the Yjs export name.
 public fun _diffSet(set: IdMap, exclude: IdMap): IdMap = diffIdMap(set, exclude)
 
 public fun intersectMaps(left: IdMap, right: IdMap): IdMap {
@@ -822,6 +830,7 @@ public fun intersectMaps(left: IdMap, right: IdMap): IdMap {
     return result
 }
 
+@Suppress("FunctionName") // Mirrors the Yjs export name.
 public fun _intersectSets(left: IdMap, right: IdMap): IdMap = intersectMaps(left, right)
 
 public fun intersectMaps(left: IdMap, right: IdSet): IdMap {
@@ -834,6 +843,7 @@ public fun intersectMaps(left: IdMap, right: IdSet): IdMap {
     return result
 }
 
+@Suppress("FunctionName") // Mirrors the Yjs export name.
 public fun _intersectSets(left: IdMap, right: IdSet): IdMap = intersectMaps(left, right)
 
 public fun filterIdMap(idMap: IdMap, predicate: (List<ContentAttribute>) -> Boolean): IdMap {

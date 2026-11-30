@@ -220,9 +220,11 @@ public class YDoc(
             field = value
         }
 
+    @Suppress("PropertyName") // Mirrors the Yjs export name.
     public val `$type`: (Any?) -> Boolean get() = `$ydoc`
 
     public val store: StructStore = StructStore(this)
+    @Suppress("ArrayInDataClass") // Only copied, never compared.
     private data class CachedFullUpdate(
         val storeVersion: Long,
         val parentKinds: Map<String, RootKind>,
@@ -921,8 +923,9 @@ public class YDoc(
 
     private fun captureAtomicTransactionSnapshot(): AtomicTransactionSnapshot {
         val typeStates = java.util.IdentityHashMap<AbstractYType, YTypeMutableState>()
-        (rootTypes.values + unopenedRootEntries.values + nestedTypes.values + pendingPreliminaryAttachments.values)
-            .forEach { type -> typeStates.putIfAbsent(type, type.captureMutableState()) }
+        for (types in listOf(rootTypes.values, unopenedRootEntries.values, nestedTypes.values, pendingPreliminaryAttachments.values)) {
+            types.forEach { type -> typeStates.putIfAbsent(type, type.captureMutableState()) }
+        }
         return AtomicTransactionSnapshot(
             store = store.captureSnapshot(),
             clientId = clientId,
@@ -2443,7 +2446,7 @@ public class YDoc(
     }
 
     /** Upstream list/delta snapshot helpers expose every ContentType as the same live instance. */
-    private fun xmlArrayValueAtSnapshot(content: ItemContent): Any? = when (content) {
+    private fun xmlArrayValueAtSnapshot(content: ItemContent): Any = when (content) {
         is ItemContent.XmlNode -> content.value.toNode()
         is ItemContent.XmlType -> typeFromXmlType(content)
         else -> error("item content is not an XML snapshot child: ${content::class.simpleName}")
@@ -2635,27 +2638,21 @@ public class YDoc(
                 }
                 val item = StoreItem(
                     id = nextId(),
-                    origin = if (source.parentSub != null) {
-                        mapOrigin
-                    } else if (contiguousOrigin != null) {
-                        contiguousOrigin
-                    } else if (source.content is ItemContent.NativeTextFormat) {
-                        source.origin?.let { restoredByOriginal[it] } ?: source.origin?.let(::followRedone)
-                    } else if (original.anchorAfterOriginal) {
-                        source.origin?.let { restoredByOriginal[it] } ?: source.id
-                    } else {
-                        source.origin?.let { restoredByOriginal[it] } ?: source.origin?.let(::followRedone)
+                    origin = when {
+                        source.parentSub != null -> mapOrigin
+                        contiguousOrigin != null -> contiguousOrigin
+                        source.content is ItemContent.NativeTextFormat ->
+                            source.origin?.let { restoredByOriginal[it] } ?: source.origin?.let(::followRedone)
+                        original.anchorAfterOriginal -> source.origin?.let { restoredByOriginal[it] } ?: source.id
+                        else -> source.origin?.let { restoredByOriginal[it] } ?: source.origin?.let(::followRedone)
                     },
-                    rightOrigin = if (source.parentSub != null) {
-                        null
-                    } else if (contiguousOrigin != null) {
-                        inferRightOrigin(source)
-                    } else if (source.content is ItemContent.NativeTextFormat) {
-                        source.rightOrigin?.let { restoredByOriginal[it] } ?: source.rightOrigin?.let(::followRedone)
-                    } else if (original.anchorAfterOriginal) {
-                        inferRightOrigin(source)
-                    } else {
-                        source.rightOrigin?.let { restoredByOriginal[it] } ?: source.rightOrigin?.let(::followRedone)
+                    rightOrigin = when {
+                        source.parentSub != null -> null
+                        contiguousOrigin != null -> inferRightOrigin(source)
+                        source.content is ItemContent.NativeTextFormat ->
+                            source.rightOrigin?.let { restoredByOriginal[it] } ?: source.rightOrigin?.let(::followRedone)
+                        original.anchorAfterOriginal -> inferRightOrigin(source)
+                        else -> source.rightOrigin?.let { restoredByOriginal[it] } ?: source.rightOrigin?.let(::followRedone)
                     },
                     parent = source.parent,
                     parentSub = source.parentSub,
@@ -3292,7 +3289,11 @@ public class YDoc(
             item.id.client == clientId && !store.contains(item.id)
         }
         if (!hasUnknownStructFromCurrentClient) return
-        val reservedClients = (store.stateVector().keys + update.items.map { it.id.client } + clientId).toSet()
+        val reservedClients = buildSet {
+            addAll(store.stateVector().keys)
+            update.items.mapTo(this) { it.id.client }
+            add(clientId)
+        }
         clientId = randomClientId(excluding = reservedClients)
     }
 
@@ -3522,7 +3523,7 @@ public class YDoc(
     ): YTransactionEvent {
         val updateItems = transaction.addedItems.toList()
         val updateDeleteSet = transaction.deleteSet.copy()
-        val deferredUpdate = lazy(LazyThreadSafetyMode.NONE) {
+        val deferredUpdate by lazy(LazyThreadSafetyMode.NONE) {
             UpdateCodec.encodeLossless(
                 transactionDocumentUpdate(
                     updateItems.map { item -> item.copy(requiresClockContinuity = true) },
@@ -3532,7 +3533,7 @@ public class YDoc(
         }
         val changedParents = changedParentsFor(transaction)
         transaction.afterState = afterState
-        transaction.deferUpdate { deferredUpdate.value }
+        transaction.deferUpdate { deferredUpdate }
         val eventItems = YTransactionEventItems(
             added = transaction.addedItems.toList(),
             deleted = transaction.deletedItems.toList(),
@@ -3542,7 +3543,7 @@ public class YDoc(
             origin = transaction.origin,
             local = transaction.local,
             update = null,
-            updateProvider = { deferredUpdate.value },
+            updateProvider = { deferredUpdate },
             beforeState = transaction.beforeState,
             afterState = transaction.afterState,
             insertSet = null,
@@ -3925,8 +3926,7 @@ public class YDoc(
 
     private fun areLogicallyAdjacent(left: StoreItem, right: StoreItem): Boolean {
         if (left.parent != right.parent || left.parentSub != right.parentSub) return false
-        val key = left.parentSub
-        if (key == null) return store.areSequenceAdjacent(left, right)
+        val key = left.parentSub ?: return store.areSequenceAdjacent(left, right)
         val logicalItems = mapItemOrder(left.parent, key)
         val index = store.cachedMapItemIndex(left.parent, key, left.id) { logicalItems }
         return index >= 0 && logicalItems.getOrNull(index + 1)?.id == right.id
@@ -4356,7 +4356,12 @@ public class YDoc(
         afterItemIds: Map<String, Id>,
         changedKeys: Set<String>,
     ): Map<String, YMapChange> {
-        return (before.keys + after.keys + changedKeys).sorted().mapNotNull { key ->
+        val keys = buildSet {
+            addAll(before.keys)
+            addAll(after.keys)
+            addAll(changedKeys)
+        }
+        return keys.sorted().mapNotNull { key ->
             val oldPresent = before.containsKey(key)
             val newPresent = after.containsKey(key)
             val oldValue = before[key]
@@ -4364,8 +4369,7 @@ public class YDoc(
             when {
                 !oldPresent && newPresent -> key to YMapChange(YMapChangeAction.Add, null, newValue?.let(::valueToAny))
                 oldPresent && !newPresent -> key to YMapChange(YMapChangeAction.Delete, oldValue?.let(::valueToAny), null)
-                oldPresent && newPresent &&
-                    (oldValue != newValue || beforeItemIds[key] != afterItemIds[key]) -> key to YMapChange(
+                oldPresent && (oldValue != newValue || beforeItemIds[key] != afterItemIds[key]) -> key to YMapChange(
                     YMapChangeAction.Update,
                     oldValue?.let(::valueToAny),
                     newValue?.let(::valueToAny),
@@ -4799,11 +4803,10 @@ public class YDoc(
         DeepRecursiveFunction<Any?, Unit> { raw ->
             when (raw) {
                 is AbstractYType -> {
-                    val type = raw
-                    captureTypeStateForMutation(type)
-                    require(visiting[type] != true) { "shared type graph contains a cycle" }
-                    require(visited[type] != true) { "shared type instance occurs more than once in the inserted graph" }
-                    when (val current = type.binding) {
+                    captureTypeStateForMutation(raw)
+                    require(visiting[raw] != true) { "shared type graph contains a cycle" }
+                    require(visited[raw] != true) { "shared type instance occurs more than once in the inserted graph" }
+                    when (val current = raw.binding) {
                         YTypeBinding.Detached -> Unit
                         is YTypeBinding.Reserved -> {
                             require(current.doc === this@YDoc) { "shared type is reserved for another document" }
@@ -4814,12 +4817,12 @@ public class YDoc(
                             "shared type is already integrated; clone it explicitly before reinsertion"
                         }
                     }
-                    validatePreliminaryContent(type)
-                    visiting[type] = true
-                    ordered.add(type)
-                    type.preliminaryGraphValues().forEach { nested -> if (needsPreliminaryVisit(nested)) callRecursive(nested) }
-                    visiting.remove(type)
-                    visited[type] = true
+                    validatePreliminaryContent(raw)
+                    visiting[raw] = true
+                    ordered.add(raw)
+                    raw.preliminaryGraphValues().forEach { nested -> if (needsPreliminaryVisit(nested)) callRecursive(nested) }
+                    visiting.remove(raw)
+                    visited[raw] = true
                 }
                 is YTextDelta -> raw.ops.forEach { op ->
                     if (needsPreliminaryVisit(op.insert)) callRecursive(op.insert)
@@ -4932,11 +4935,7 @@ public class YDoc(
         if (existing != null) {
             subdocsByInstanceId.remove(ref.instanceId)
         }
-        val shouldLoad = shouldLoadOverride ?: if (existing?.isDestroyed == true) {
-            false
-        } else {
-            ref.shouldLoad || ref.autoLoad
-        }
+        val shouldLoad = shouldLoadOverride ?: (existing?.isDestroyed != true && (ref.shouldLoad || ref.autoLoad))
         return YDoc(
             YDocOptions(
                 guid = ref.guid,
@@ -5858,6 +5857,7 @@ public data class YSubdocEvent(
     val loaded: List<YDoc> = emptyList(),
 )
 
+@Suppress("ArrayInDataClass") // Public data class; changing equals() would change behavior.
 public data class YDocEvent(
     val name: String,
     val update: ByteArray = ByteArray(0),

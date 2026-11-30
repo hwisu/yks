@@ -5,6 +5,7 @@ import java.nio.file.Path
 import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 internal class MixedRootStandardInteropTest {
@@ -17,7 +18,16 @@ internal class MixedRootStandardInteropTest {
         val scenarios = listOf(
             listOf(initial) + incremental,
             listOf(full),
-            listOf(mergeUpdates(listOf(full, initial) + incremental + full)),
+            listOf(
+                mergeUpdates(
+                    buildList {
+                        add(full)
+                        add(initial)
+                        addAll(incremental)
+                        add(full)
+                    },
+                ),
+            ),
         )
 
         scenarios.forEachIndexed { index, updates ->
@@ -54,7 +64,7 @@ internal class MixedRootStandardInteropTest {
             .redirectError(ProcessBuilder.Redirect.INHERIT)
             .start()
         val lines = process.inputStream.bufferedReader().readLines()
-        assertTrue(process.waitFor() == 0, lines.joinToString("\n"))
+        assertEquals(0, process.waitFor(), lines.joinToString("\n"))
         return lines.filter(String::isNotBlank).map(Base64.getDecoder()::decode)
     }
 
@@ -73,7 +83,7 @@ internal class MixedRootStandardInteropTest {
                 .redirectError(ProcessBuilder.Redirect.INHERIT)
                 .start()
             val output = process.inputStream.bufferedReader().readText()
-            assertTrue(process.waitFor() == 0, output)
+            assertEquals(0, process.waitFor(), output)
         } finally {
             Files.deleteIfExists(file)
         }

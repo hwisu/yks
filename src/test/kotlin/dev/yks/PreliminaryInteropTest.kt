@@ -53,7 +53,7 @@ internal class PreliminaryInteropTest {
                 .redirectErrorStream(true)
                 .start()
             val output = process.inputStream.bufferedReader().readText()
-            assertTrue(process.waitFor() == 0, "upstream Yjs rejected the preliminary update:\n$output")
+            assertEquals(0, process.waitFor(), "upstream Yjs rejected the preliminary update:\n$output")
         } finally {
             Files.deleteIfExists(update)
         }

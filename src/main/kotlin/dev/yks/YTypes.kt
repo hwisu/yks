@@ -18,10 +18,13 @@ public const val YXmlFragmentRefID: Int = 4
 public const val YXmlHookRefID: Int = 5
 public const val YXmlTextRefID: Int = 6
 
+@Suppress("ObjectPropertyName") // Mirrors the Yjs export name.
 public val `$ytypeAny`: (Any?) -> Boolean = ytypeAnySchema
 
+@Suppress("FunctionName") // Mirrors the Yjs export name.
 public fun `$ytype`(): (Any?) -> Boolean = `$ytypeAny`
 
+@Suppress("ObjectPropertyName") // Mirrors the Yjs export name.
 public val `$ydoc`: (Any?) -> Boolean = ydocSchema
 
 public typealias Attribution = Map<String, Any?>
@@ -76,7 +79,7 @@ public fun createAttributionFromAttributionItems(attrs: List<ContentAttribute>?,
     }
 }
 
-public sealed class AbstractYType protected constructor(
+public sealed class AbstractYType(
     doc: YDoc,
     name: String,
     internal val kind: RootKind,
@@ -671,7 +674,7 @@ public class YArray internal constructor(doc: YDoc, name: String) : AbstractYTyp
 
     public val length: Int get() = size
 
-    internal override fun adjustVisibleLength(changedKind: RootKind, delta: Long) {
+    override fun adjustVisibleLength(changedKind: RootKind, delta: Long) {
         firstVisibleItemCached = false
         firstVisibleItem = null
         firstVisibleScalarCached = false
@@ -998,27 +1001,27 @@ public class YArray internal constructor(doc: YDoc, name: String) : AbstractYTyp
         if (!isPreliminary) doc.preflightNestedValue(delta.map { op -> op.insert })
         doc.transact({ transaction ->
             var renderedIndex = 0
-            for (op in delta) {
+            for ((retainCount, inserted, deleteCount) in delta) {
                 when {
-                    op.retain != null -> renderedIndex += op.retain
-                    op.delete != null -> {
-                        if (op.delete <= 0) continue
+                    retainCount != null -> renderedIndex += retainCount
+                    deleteCount != null -> {
+                        if (deleteCount <= 0) continue
                         val startRendered = renderedIndex.coerceAtLeast(0)
-                        recordRendererAttributedDeletes(transaction, this, startRendered, op.delete, renderer)
+                        recordRendererAttributedDeletes(transaction, this, startRendered, deleteCount, renderer)
                         val index = renderedSequenceIndexToVisibleIndex(this, startRendered, renderer)
                         val rawEnd = renderedSequenceIndexToVisibleIndex(
                             this,
-                            startRendered + op.delete,
+                            startRendered + deleteCount,
                             renderer,
                             clampToEnd = true,
                         )
                         delete(index, rawEnd - index)
                     }
-                    op.insert != null -> {
-                        if (op.insert.isEmpty()) continue
+                    inserted != null -> {
+                        if (inserted.isEmpty()) continue
                         val index = renderedSequenceIndexToVisibleIndex(this, renderedIndex, renderer)
-                        insert(index, op.insert)
-                        renderedIndex += op.insert.size
+                        insert(index, inserted)
+                        renderedIndex += inserted.size
                     }
                 }
             }
@@ -1160,7 +1163,7 @@ public open class YText internal constructor(
             return cachedLength
         }
 
-    internal override fun adjustVisibleLength(changedKind: RootKind, delta: Long) {
+    override fun adjustVisibleLength(changedKind: RootKind, delta: Long) {
         if (!cachedLengthInitialized || changedKind != kind) return
         cachedLength = try {
             Math.addExact(cachedLength.toLong(), delta)

@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -192,17 +193,17 @@ internal class YDocEventChannelTest {
         }
         doc.on("afterTransaction") { event ->
             seen.add(event.name)
-            assertTrue(event.transaction?.update?.isNotEmpty() == true)
+            assertEquals(true, event.transaction?.update?.isNotEmpty())
         }
         doc.on("afterTransactionCleanup") { event ->
             seen.add(event.name)
-            assertTrue(event.transaction?.update?.isNotEmpty() == true)
+            assertEquals(true, event.transaction?.update?.isNotEmpty())
         }
         doc.on("update") { event ->
             seen.add(event.name)
             updateSizes.add(event.update.size)
             assertEquals("origin", event.origin)
-            assertTrue(event.transaction?.local == true)
+            assertEquals(true, event.transaction?.local)
         }
         doc.on("updateV2") { event ->
             seen.add(event.name)
@@ -280,7 +281,7 @@ internal class YDocEventChannelTest {
             assertTrue(update.isNotEmpty())
             assertEquals("origin", origin)
             assertSame(doc, eventDoc)
-            assertTrue(transaction?.local == true)
+            assertTrue(assertNotNull(transaction).local)
             seen.add("update:${transaction.afterState}")
         }
         doc.once("updateV2") { update, origin, eventDoc, transaction ->

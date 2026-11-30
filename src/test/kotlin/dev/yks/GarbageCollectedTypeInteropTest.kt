@@ -70,7 +70,7 @@ internal class GarbageCollectedTypeInteropTest {
                 .redirectErrorStream(true)
                 .start()
             val log = process.inputStream.bufferedReader().readText()
-            assertTrue(process.waitFor() == 0, "upstream generator failed:\n$log")
+            assertEquals(0, process.waitFor(), "upstream generator failed:\n$log")
             val decoder = Base64.getDecoder()
             return Files.readAllLines(output).filter(String::isNotBlank).map { line ->
                 val columns = line.split('\t')

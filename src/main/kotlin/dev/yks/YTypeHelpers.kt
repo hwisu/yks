@@ -265,11 +265,7 @@ internal fun recordRendererAttributedDeletes(
     if (deleteIds.isEmpty()) return
 
     val existing = transaction.meta[attributedDeletesMetaKey]
-    val attributedDeletes = if (existing is IdSet) {
-        existing
-    } else {
-        createIdSet().also { transaction.meta[attributedDeletesMetaKey] = it }
-    }
+    val attributedDeletes = existing as? IdSet ?: createIdSet().also { transaction.meta[attributedDeletesMetaKey] = it }
     insertIntoIdSet(attributedDeletes, deleteIds)
     transaction.addChangedType(type)
 }

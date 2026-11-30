@@ -8,6 +8,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -146,7 +147,7 @@ internal class UpdateApiTest {
 
         assertTrue(privateUpdate.hasPrivateUpdateMagic())
         assertTrue(merged.hasPrivateUpdateMagic())
-        assertFalse(merged === privateUpdate)
+        assertNotSame(privateUpdate, merged)
         assertEquals("<p>private</p>", createDocFromUpdateV2Lossless(merged).getXmlFragment("xml").toString())
     }
 
@@ -306,10 +307,11 @@ internal class UpdateApiTest {
         source.observeUpdates { update, _ -> diffUpdate = update }
         array.insert(0, listOf("a"))
 
-        val stateVector = decodeStateVector(encodeStateVectorFromUpdate(checkNotNull(diffUpdate)))
+        val update = checkNotNull(diffUpdate)
+        val stateVector = decodeStateVector(encodeStateVectorFromUpdate(update))
 
         assertEquals(emptyMap(), stateVector)
-        assertContentEquals(byteArrayOf(0), encodeStateVectorFromUpdate(checkNotNull(diffUpdate)))
+        assertContentEquals(byteArrayOf(0), encodeStateVectorFromUpdate(update))
     }
 
     @Test

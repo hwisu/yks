@@ -329,16 +329,13 @@ public fun writeStructs(doc: YDoc, client: Long, idRanges: List<IdRange>): ByteA
 }
 
 public fun writeStructsV2(doc: YDoc, client: Long, idRanges: List<IdRange>): ByteArray =
-    createIdSet().also { ids -> idRanges.forEach { ids.add(client, it.clock, it.len) } }
-        .let { writeStructsFromIdSetV2(doc, it) }
+    writeStructsFromIdSetV2(doc, createIdSet().also { ids -> idRanges.forEach { ids.add(client, it.clock, it.len) } })
 
 public fun writeStructsLossless(doc: YDoc, client: Long, idRanges: List<IdRange>): ByteArray =
-    createIdSet().also { ids -> idRanges.forEach { ids.add(client, it.clock, it.len) } }
-        .let { writeStructsFromIdSetLossless(doc, it) }
+    writeStructsFromIdSetLossless(doc, createIdSet().also { ids -> idRanges.forEach { ids.add(client, it.clock, it.len) } })
 
 public fun writeStructsV2Lossless(doc: YDoc, client: Long, idRanges: List<IdRange>): ByteArray =
-    createIdSet().also { ids -> idRanges.forEach { ids.add(client, it.clock, it.len) } }
-        .let { writeStructsFromIdSetV2Lossless(doc, it) }
+    writeStructsFromIdSetV2Lossless(doc, createIdSet().also { ids -> idRanges.forEach { ids.add(client, it.clock, it.len) } })
 
 public fun writeStructsFromIdSet(doc: YDoc, idSet: IdSet): ByteArray =
     encodeStructsFromIdSet(doc, idSet)

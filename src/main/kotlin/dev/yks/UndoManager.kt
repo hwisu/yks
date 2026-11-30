@@ -632,12 +632,9 @@ public fun undoContentIds(
     val deletedItems = doc.itemsForIdSet(diffIdSet(contentIds.deletes, contentIds.inserts), { it.deleted }, deletedOverride = false)
         .map { item -> RestoreItem(item, anchorAfterOriginal = true) }
     val stackItem = StackItem(insertedItems = insertedItems, deletedItems = deletedItems)
-    val undoManager = UndoManager(doc, options)
-    return try {
+    return UndoManager(doc, options).use { undoManager ->
         undoManager.pushUndoStackItem(stackItem)
         undoManager.undo()
-    } finally {
-        undoManager.close()
     }
 }
 

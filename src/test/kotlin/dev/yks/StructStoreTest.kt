@@ -9,7 +9,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 internal class StructStoreTest {
@@ -134,13 +136,13 @@ internal class StructStoreTest {
         text.insert(0, "a")
 
         val first = doc.store.stateVector()
-        assertTrue(first === doc.store.stateVector())
+        assertSame(first, doc.store.stateVector())
         runCatching { (first as MutableMap<Long, Long>)[1] = 99 }
         assertEquals(1L, doc.store.stateVector()[1])
 
         text.insert(1, "b")
         val changed = doc.store.stateVector()
-        assertFalse(first === changed)
+        assertNotSame(changed, first)
         assertEquals(2L, changed[1])
     }
 

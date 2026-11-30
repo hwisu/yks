@@ -120,7 +120,7 @@ internal class YTypeApiAliasTest {
 
         assertEquals(listOf("a", 1L, mapOf("flag" to true), null, nested), array.toArray())
         assertEquals(mapOf("kind" to "external"), nested.toMap())
-        assertTrue(nested.doc === doc)
+        assertSame(doc, nested.doc)
         assertSame(externalNested, nested)
 
         val remote = createDocFromUpdate(doc.encodeStateAsUpdate())
@@ -392,7 +392,7 @@ internal class YTypeApiAliasTest {
         assertEquals("direct", event.transaction?.origin)
         assertEquals(listOf(YArrayDeltaOp(insert = listOf("a"))), event.delta)
         assertEquals(listOf(YArrayDeltaOp(insert = listOf("a"))), event.yEvent?.arrayDelta)
-        assertTrue(event.yEvent?.childListChanged == true)
+        assertEquals(true, event.yEvent?.childListChanged)
     }
 
     @Test

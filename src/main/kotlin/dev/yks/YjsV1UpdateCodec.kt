@@ -1402,9 +1402,7 @@ private fun DeleteSet.hasYjsSafeRanges(): Boolean = clients.all { (client, range
 
 private fun StoreItem.hasResolvableV1Parent(parentItems: Map<String, Id>): Boolean {
     val parentItemId = parentItems[parent]
-    if (parentItemId == null) {
-        return unresolvedParent != null || !parent.startsWith("__yks_nested__:")
-    }
+        ?: return unresolvedParent != null || !parent.startsWith("__yks_nested__:")
     // A nested type must be introduced before content can target it on Yjs wire.
     return parentItemId.client != id.client || parentItemId.clock < id.clock
 }
@@ -1622,6 +1620,7 @@ private sealed interface WireContent {
 
     data class Deleted(override val length: Long) : WireContent
     data class Json(val values: List<Any?>) : WireContent { override val length: Long get() = values.size.toLong() }
+    @Suppress("ArrayInDataClass") // Never compared; equality is not part of the wire model.
     data class Binary(val value: ByteArray) : WireContent { override val length: Long = 1 }
     data class StringContent(val value: String) : WireContent { override val length: Long get() = value.length.toLong() }
     data class Embed(val value: Any?) : WireContent { override val length: Long = 1 }
@@ -2264,7 +2263,7 @@ private fun List<DecodedWireItem>.toDenseStoreItems(firstClock: Long): List<Stor
     fun anchorIndex(id: Id): Int? {
         if (id.client != client) return null
         val index = id.clock - firstClock
-        return index.toInt().takeIf { index >= 0 && index < size }
+        return index.toInt().takeIf { index in indices }
     }
 
     for (index in indices) {
@@ -2311,9 +2310,7 @@ private fun List<DecodedWireItem>.toDenseStoreItems(firstClock: Long): List<Stor
                 ?: if (parentSub != null) {
                 ownerKind?.takeIf { it == RootKind.XmlHook } ?: RootKind.Map
             } else {
-                ownerKind?.takeIf { it == RootKind.XmlText }
-                ?: ownerKind
-                ?: item.content.inferRootKind(parentSub)
+                ownerKind ?: item.content.inferRootKind(parentSub)
             }
         }
         val content = item.content.toSingleItemContentOrNull(kind) ?: return null
@@ -2406,8 +2403,7 @@ private fun WireContent.toSingleItemContentOrNull(kind: RootKind): ItemContent? 
         ) {
             ItemContent.XmlType(YValue.TypeRef(this.kind, name), nodeName, kind)
         } else {
-            val value = YValue.TypeRef(this.kind, name)
-            if (kind == RootKind.Map) ItemContent.MapEntry(value) else ItemContent.Value(value)
+            ItemContent.Value(YValue.TypeRef(this.kind, name))
         }
     is WireContent.Doc -> options.toSubdocValue(guid, instanceId).toSequenceContent(kind)
 }

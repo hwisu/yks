@@ -546,8 +546,7 @@ internal fun ItemContent.toContent(doc: YDoc): AbstractContent = when (this) {
 }
 
 private fun YValue.toContent(doc: YDoc): AbstractContent {
-    val value = doc.valueToAny(this)
-    return when (value) {
+    return when (val value = doc.valueToAny(this)) {
         is ByteArray -> ContentBinary(value)
         is AbstractYType -> ContentType(value)
         is YDoc -> createContentDocFromDoc(value)
@@ -739,8 +738,7 @@ private class JsonLiteralParser(private val source: String) {
         expect('"')
         val out = StringBuilder()
         while (index < source.length) {
-            val c = source[index++]
-            when (c) {
+            when (val c = source[index++]) {
                 '"' -> return out.toString()
                 '\\' -> out.append(parseEscape())
                 else -> {

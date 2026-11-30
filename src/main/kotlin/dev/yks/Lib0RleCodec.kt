@@ -148,14 +148,9 @@ internal class Lib0StringEncoder {
 }
 
 internal class Lib0StringDecoder(decoder: BinaryDecoder) {
-    private val lengths: Lib0UintOptRleDecoder
-    private val value: String
+    private val value: String = decoder.readLib0StringBlock()
+    private val lengths: Lib0UintOptRleDecoder = Lib0UintOptRleDecoder(decoder)
     private var offset = 0
-
-    init {
-        value = decoder.readLib0StringBlock()
-        lengths = Lib0UintOptRleDecoder(decoder)
-    }
 
     constructor(bytes: ByteArray) : this(BinaryDecoder(bytes))
 
