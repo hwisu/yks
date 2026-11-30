@@ -120,7 +120,10 @@ internal class StackSafeValuesTest {
         writeVarUInt(1)
         writeString("values")
         writeVarUInt(1)
-        repeat(depth) { writeByte(117); writeVarUInt(1) }
+        repeat(depth) {
+            writeByte(117)
+            writeVarUInt(1)
+        }
         writeByte(126)
         writeVarUInt(0)
     }.toByteArray()

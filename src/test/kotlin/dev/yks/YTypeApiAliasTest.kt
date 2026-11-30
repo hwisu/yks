@@ -100,9 +100,12 @@ internal class YTypeApiAliasTest {
         array.push("end")
 
         assertEquals(listOf("start", "a", "b", "end"), array.toList())
-        assertEquals(listOf("0:start", "1:a", "2:b", "3:end"), buildList {
-            array.forEachIndexed { index, value -> add("$index:$value") }
-        })
+        assertEquals(
+            listOf("0:start", "1:a", "2:b", "3:end"),
+            buildList {
+                array.forEachIndexed { index, value -> add("$index:$value") }
+            },
+        )
 
         array.clear()
         assertEquals(emptyList(), array.toArray())

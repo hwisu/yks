@@ -2,8 +2,8 @@ package dev.yks
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -469,18 +469,24 @@ internal class YTypeAccessorParityTest {
         assertEquals(listOf("a@0", "b@1"), array.map { value, index -> "$value@$index" })
         array.forEach { value, index -> seenArray.add("$value@$index") }
         assertEquals(listOf("a@0", "b@1"), seenArray)
-        assertEquals(listOf("a@0:true", "b@1:true"), array.map { value, index, type ->
-            "$value@$index:${type === array}"
-        })
+        assertEquals(
+            listOf("a@0:true", "b@1:true"),
+            array.map { value, index, type ->
+                "$value@$index:${type === array}"
+            },
+        )
         array.forEach { value, index, type -> seenArrayWithType.add("$value@$index:${type === array}") }
         assertEquals(listOf("a@0:true", "b@1:true"), seenArrayWithType)
 
         assertEquals(listOf("h@0", "i@1", "{emoji=wave}@2"), text.map { value, index -> "$value@$index" })
         text.forEach { value, index -> seenText.add("$value@$index") }
         assertEquals(listOf("h@0", "i@1", "{emoji=wave}@2"), seenText)
-        assertEquals(listOf("h@0:true", "i@1:true", "{emoji=wave}@2:true"), text.map { value, index, type ->
-            "$value@$index:${type === text}"
-        })
+        assertEquals(
+            listOf("h@0:true", "i@1:true", "{emoji=wave}@2:true"),
+            text.map { value, index, type ->
+                "$value@$index:${type === text}"
+            },
+        )
         text.forEach { value, index, type -> seenTextWithType.add("$value@$index:${type === text}") }
         assertEquals(listOf("h@0:true", "i@1:true", "{emoji=wave}@2:true"), seenTextWithType)
     }
@@ -500,13 +506,16 @@ internal class YTypeAccessorParityTest {
         assertEquals("list", typeMapGet(array, "kind"))
         assertTrue(typeMapHas(array, "count"))
         assertEquals(mapOf("count" to 1L, "kind" to "list"), typeMapGetAll(array))
-        assertEquals(listOf("kind=list", "count=1"), buildList {
-            val iterator = createMapIterator(array)
-            while (iterator.hasNext()) {
-                val entry = iterator.next()
-                add("${entry.key}=${entry.value}")
-            }
-        })
+        assertEquals(
+            listOf("kind=list", "count=1"),
+            buildList {
+                val iterator = createMapIterator(array)
+                while (iterator.hasNext()) {
+                    val entry = iterator.next()
+                    add("${entry.key}=${entry.value}")
+                }
+            },
+        )
         assertEquals("hello", typeMapGet(map, "title"))
         assertEquals(null, typeMapGetSnapshot(array, "kind", beforeAttrs))
         assertEquals("list", typeMapGetSnapshot(array, "kind", withKind))

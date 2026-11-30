@@ -1,5 +1,7 @@
 package dev.yks
 
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Base64
@@ -8,8 +10,6 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.junit.jupiter.api.Tag
-import org.junit.jupiter.api.Test
 
 /** What each clock of an update holds: a GC struct, a deleted item, or live content. */
 internal fun describeClocks(update: ByteArray): Map<Id, String> = buildMap {

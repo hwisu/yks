@@ -2,13 +2,18 @@ package dev.yks
 
 import java.util.Collections
 
+// Public names mirror the Yjs exports; renaming them would break callers.
+@Suppress("ktlint:standard:property-naming")
 public const val rendererType: String = "y:r"
+
 // Mirrors the Yjs export name; a const would drop the JVM getter.
 @Suppress("MayBeConstant", "ObjectPropertyName")
 public val `$renderer`: String = rendererType
 
 /** Yjs 14 RC naming for the renderer/attribution-manager protocol. */
+@Suppress("ktlint:standard:property-naming")
 public const val attributionManagerType: String = "y:am"
+
 @Suppress("ObjectPropertyName") // Mirrors the Yjs export name.
 public val `$attributionManager`: (Any?) -> Boolean = rendererSchema
 
@@ -100,9 +105,11 @@ public abstract class AbstractRenderer {
     private val eventListeners = linkedMapOf<String, MutableList<(RendererEvent) -> Unit>>()
 
     public open val attributed: IdSet = createIdSet()
+
     /** Typed Yjs 14 schema marker. The string [type] and [`$type`] remain as legacy ABI aliases. */
     public open val schema: YTypeSchema<AbstractRenderer> get() = rendererSchema
     public open val type: String get() = rendererType
+
     @Suppress("PropertyName") // Mirrors the Yjs export name.
     public open val `$type`: String get() = rendererType
 
@@ -653,7 +660,7 @@ public class DiffRenderer(
         ) {
             return
         }
-        val attributedDeletes = event.meta[attributedDeletesMetaKey] as? IdSet ?: return
+        val attributedDeletes = event.meta[ATTRIBUTED_DELETES_META_KEY] as? IdSet ?: return
         if (attributedDeletes.isEmpty()) return
         applyUpdateLossless(
             prevDoc,
@@ -694,7 +701,8 @@ private fun ItemContent.nestedTypeRefs(): List<YValue.TypeRef> = when (this) {
     is ItemContent.TextFormat,
     is ItemContent.NativeTextFormat,
     is ItemContent.XmlNode,
-    is ItemContent.Deleted -> emptyList()
+    is ItemContent.Deleted,
+    -> emptyList()
 }
 
 private fun YValue.nestedTypeRefs(): List<YValue.TypeRef> = when (this) {
@@ -709,7 +717,8 @@ private fun YValue.nestedTypeRefs(): List<YValue.TypeRef> = when (this) {
     is YValue.BigIntNumber,
     is YValue.StringValue,
     is YValue.BinaryValue,
-    is YValue.SubdocRef -> emptyList()
+    is YValue.SubdocRef,
+    -> emptyList()
 }
 
 public fun createDiffRenderer(

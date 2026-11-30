@@ -1,5 +1,5 @@
-import java.util.zip.ZipFile
 import org.gradle.api.tasks.bundling.AbstractArchiveTask
+import java.util.zip.ZipFile
 
 plugins {
     kotlin("jvm") version "2.4.21"

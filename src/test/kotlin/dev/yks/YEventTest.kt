@@ -525,9 +525,13 @@ internal class YEventTest {
         array.push(mapOf("child" to nestedText))
 
         val event = events.single()
-        val expectedDeepDelta = listOf(YArrayDeltaOp(insert = listOf(
-            mapOf("child" to YTextDeepDelta(delta = YTextDelta().insert("hi", mapOf("bold" to true)))),
-        )))
+        val expectedDeepDelta = listOf(
+            YArrayDeltaOp(
+                insert = listOf(
+                    mapOf("child" to YTextDeepDelta(delta = YTextDelta().insert("hi", mapOf("bold" to true)))),
+                ),
+            ),
+        )
         assertEquals(listOf(YArrayDeltaOp(insert = listOf(mapOf("child" to nestedText)))), event.delta)
         assertEquals(expectedDeepDelta, event.deltaDeep)
         assertEquals(expectedDeepDelta, event.getDelta(deep = true))
@@ -562,15 +566,23 @@ internal class YEventTest {
 
         val event = events.single()
         assertEquals(
-            listOf(YArrayDeltaOp(insert = listOf(
-                mapOf("child" to YTextDeepDelta(delta = YTextDelta().insert("b"))),
-            ))),
+            listOf(
+                YArrayDeltaOp(
+                    insert = listOf(
+                        mapOf("child" to YTextDeepDelta(delta = YTextDelta().insert("b"))),
+                    ),
+                ),
+            ),
             event.deltaDeep,
         )
         assertEquals(
-            listOf(YArrayDeltaOp(insert = listOf(
-                mapOf("child" to YTextDeepDelta(delta = YTextDelta().insert("ab"))),
-            ))),
+            listOf(
+                YArrayDeltaOp(
+                    insert = listOf(
+                        mapOf("child" to YTextDeepDelta(delta = YTextDelta().insert("ab"))),
+                    ),
+                ),
+            ),
             event.getDelta(deep = true, renderer = baseRenderer),
         )
     }

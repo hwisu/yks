@@ -1,9 +1,9 @@
 package dev.yks
 
 import java.security.SecureRandom
+import java.util.UUID
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.atomic.AtomicReference
-import java.util.UUID
 import kotlin.jvm.JvmName
 
 private val transactionEventNames = setOf(
@@ -109,6 +109,7 @@ public class YDoc(
     }
 
     private val ownerThread = AtomicReference<Thread?>()
+
     // Only the owning thread writes this same-thread fast path. Foreign threads always miss it
     // and fall back to the atomic owner below, preserving the confinement check without paying an
     // AtomicReference read on every hot scalar lookup.
@@ -224,6 +225,7 @@ public class YDoc(
     public val `$type`: (Any?) -> Boolean get() = `$ydoc`
 
     public val store: StructStore = StructStore(this)
+
     @Suppress("ArrayInDataClass") // Only copied, never compared.
     private data class CachedFullUpdate(
         val storeVersion: Long,
@@ -257,6 +259,7 @@ public class YDoc(
     private val rootTypes = linkedMapOf<String, AbstractYType>()
     private val unopenedRootEntries = linkedMapOf<String, YUnopenedRoot>()
     private val snapshotInterestedTypes = linkedMapOf<String, AbstractYType>()
+
     // Monotonic optimization hint: only types whose scalar length has actually been read need
     // per-struct callbacks. Open roots used solely for string reads otherwise pay no update cost.
     private val maintainedLengthParents = hashSetOf<String>()
@@ -301,6 +304,7 @@ public class YDoc(
     private val redoneStartsByClient = mutableMapOf<Long, java.util.TreeMap<Long, Id>>()
     private val redoneRangeEndsByClient = mutableMapOf<Long, java.util.TreeMap<Long, Id>>()
     private val keptItems = linkedSetOf<Id>()
+
     /**
      * Mirrors AbstractType._map's insertion-ordered JavaScript Map in upstream Yjs.
      *
@@ -1848,7 +1852,8 @@ public class YDoc(
         is YValue.LongNumber,
         is YValue.DoubleNumber,
         is YValue.BigIntNumber,
-        is YValue.StringValue -> value as YValue
+        is YValue.StringValue,
+        -> value as YValue
         is YValue.BinaryValue -> value.copyForStorage()
         is Boolean -> YValue.Bool(value)
         is Byte -> YValue.LongNumber(value.toLong())
@@ -1928,7 +1933,8 @@ public class YDoc(
                 is Float,
                 is Double,
                 is String,
-                is ByteArray -> Unit
+                is ByteArray,
+                -> Unit
                 is YDoc -> require(value !== this@YDoc) { "a document cannot contain itself as a subdoc" }
                 is List<*> -> value.forEach { callRecursive(it) }
                 is Array<*> -> value.forEach { callRecursive(it) }
@@ -1962,10 +1968,12 @@ public class YDoc(
             is ByteArray -> YValue.BinaryValue(value)
             is List<*> -> YValue.ListValue(value.map { callRecursive(it) })
             is Array<*> -> YValue.ListValue(value.map { callRecursive(it) })
-            is Map<*, *> -> YValue.MapValue(value.entries.associate { (key, nested) ->
-                require(key is String) { "YValue map keys must be strings" }
-                key to callRecursive(nested)
-            })
+            is Map<*, *> -> YValue.MapValue(
+                value.entries.associate { (key, nested) ->
+                    require(key is String) { "YValue map keys must be strings" }
+                    key to callRecursive(nested)
+                },
+            )
             else -> error("unsupported YValue type: ${value::class.qualifiedName}")
         }
     }(value)
@@ -3008,7 +3016,9 @@ public class YDoc(
             if (
                 origin.client == item.id.client &&
                 checkedClockAdd(origin.clock, 1, "remote origin clock") == item.id.clock
-            ) return@let
+            ) {
+                return@let
+            }
             val anchor = store.getStoreItem(origin) ?: return@let
             if (!anchor.isGc && origin.clock < anchor.lastId.clock) {
                 store.getStoreItemCleanEnd(origin) { right -> currentTransaction?.mergeStructs?.add(right.id) }
@@ -3028,7 +3038,7 @@ public class YDoc(
             (
                 item.origin?.let(store::getStoreItem)?.isGc == true ||
                     item.rightOrigin?.let(store::getStoreItem)?.isGc == true
-            )
+                )
         ) {
             return item.asGcStruct()
         }
@@ -3131,7 +3141,8 @@ public class YDoc(
         is YValue.SubdocRef,
         is YValue.ListValue,
         is YValue.MapValue,
-        is YValue.BinaryValue -> false
+        is YValue.BinaryValue,
+        -> false
         else -> true
     }
 
@@ -3147,7 +3158,7 @@ public class YDoc(
                     id.client == item.id.client &&
                     clientClock > 0 &&
                     id.clock == clientClock - 1
-            ) ||
+                ) ||
             store.contains(id)
         return (!item.requiresClockContinuity || item.id.clock == clientClock) &&
             containsAnchor(item.origin) &&
@@ -3162,8 +3173,10 @@ public class YDoc(
 
     private fun shouldReapplyTextFormatsAfter(item: StoreItem): Boolean =
         item.content is ItemContent.TextFormat ||
-            store.hasVisibleLegacyTextFormat(item.parent) &&
-            (item.content is ItemContent.NativeTextFormat || item.content.isTextCountable())
+            (
+                store.hasVisibleLegacyTextFormat(item.parent) &&
+                    (item.content is ItemContent.NativeTextFormat || item.content.isTextCountable())
+                )
 
     private fun reapplyTextFormats(parent: String): List<StoreItem> {
         if (!store.hasVisibleLegacyTextFormat(parent)) return emptyList()
@@ -3181,7 +3194,8 @@ public class YDoc(
                 }
                 is ItemContent.Text,
                 is ItemContent.TextEmbed,
-                is ItemContent.XmlType -> {
+                is ItemContent.XmlType,
+                -> {
                     val attributes = if (content.baseTextAttributesOrEmpty().isEmpty()) {
                         activeEffectiveAttributes
                     } else {
@@ -3303,7 +3317,7 @@ public class YDoc(
             (
                 snapshotInterestedTypes.isEmpty() ||
                     transaction.changedParents.none(::needsParentSnapshot)
-            )
+                )
         ) {
             cleanupUnobservedTransaction(transaction)
             return
@@ -3425,7 +3439,9 @@ public class YDoc(
                     if (
                         !left.canVirtuallyMergeIgnoringAdjacency(left, right) ||
                         !areLogicallyAdjacent(left, right)
-                    ) break
+                    ) {
+                        break
+                    }
                     cursor++
                 }
                 val itemCount = cursor - firstIndex
@@ -3970,32 +3986,43 @@ public class YDoc(
         is ItemContent.Value -> when (value) {
             is YValue.BinaryValue,
             is YValue.TypeRef,
-            is YValue.SubdocRef -> null
+            is YValue.SubdocRef,
+            -> null
             else -> VirtualMergeClass.Any
         }
         is ItemContent.ArrayValues -> if (
             values.any { value ->
                 value is YValue.BinaryValue || value is YValue.TypeRef || value is YValue.SubdocRef
             }
-        ) null else VirtualMergeClass.Any
+        ) {
+            null
+        } else {
+            VirtualMergeClass.Any
+        }
         is ItemContent.MapEntry -> when (value) {
             is YValue.BinaryValue,
             is YValue.TypeRef,
-            is YValue.SubdocRef -> null
+            is YValue.SubdocRef,
+            -> null
             else -> VirtualMergeClass.Any
         }
         is ItemContent.MapEntries -> if (
             values.any { value ->
                 value is YValue.BinaryValue || value is YValue.TypeRef || value is YValue.SubdocRef
             }
-        ) null else VirtualMergeClass.Any
+        ) {
+            null
+        } else {
+            VirtualMergeClass.Any
+        }
         is ItemContent.XmlNode -> VirtualMergeClass.Any
         is ItemContent.Text -> VirtualMergeClass.String
         is ItemContent.Deleted -> VirtualMergeClass.Deleted
         is ItemContent.TextEmbed,
         is ItemContent.TextFormat,
         is ItemContent.NativeTextFormat,
-        is ItemContent.XmlType -> null
+        is ItemContent.XmlType,
+        -> null
     }
 
     private enum class VirtualMergeClass {
@@ -4048,7 +4075,9 @@ public class YDoc(
             beforeTransactionListeners.isEmpty() &&
             transactionEventListeners["beforeTransaction"].orEmpty().isEmpty() &&
             eventListeners["beforeTransaction"].orEmpty().isEmpty()
-        ) return
+        ) {
+            return
+        }
         val event = YTransactionEvent(
             doc = this,
             origin = transaction.origin,
@@ -4189,9 +4218,9 @@ public class YDoc(
             (
                 snapshotKind == RootKind.Map &&
                     existing?.mapSnapshot()?.let { snapshot ->
-                        snapshot.complete || keyHint != null && keyHint in snapshot.capturedKeys
+                        snapshot.complete || (keyHint != null && keyHint in snapshot.capturedKeys)
                     } == true
-            ) ||
+                ) ||
             (snapshotKind != RootKind.Map && existing?.sequenceSnapshot()?.kind == snapshotKind)
         ) {
             return
@@ -4213,9 +4242,11 @@ public class YDoc(
             }
             RootKind.Array,
             RootKind.XmlFragment,
-            RootKind.XmlElement -> ParentSnapshot.SequenceSnapshot(snapshotKind, emptyList())
+            RootKind.XmlElement,
+            -> ParentSnapshot.SequenceSnapshot(snapshotKind, emptyList())
             RootKind.Text,
-            RootKind.XmlText -> ParentSnapshot.SequenceSnapshot(
+            RootKind.XmlText,
+            -> ParentSnapshot.SequenceSnapshot(
                 snapshotKind,
                 visibleSequence(parent).map(::renderedTextItem),
             )
@@ -4243,7 +4274,7 @@ public class YDoc(
         var direct = true
         while (true) {
             snapshotInterestedTypes[current]?.let { type ->
-                if (direct && type.needsTransactionSnapshot || !direct && type.hasDeepEventInterest) return true
+                if ((direct && type.needsTransactionSnapshot) || (!direct && type.hasDeepEventInterest)) return true
             }
             val step = directParentPathStep(current) ?: break
             if (!seen.add(step.parent)) break
@@ -4392,10 +4423,12 @@ public class YDoc(
         effectiveDeleteSet: DeleteSet,
     ): List<YArrayDeltaOp> =
         diffSequenceEvent(type, effectiveInsertSet, effectiveDeleteSet) { item ->
-            listOf(when (val content = item.content) {
-                is ItemContent.XmlType -> typeFromXmlType(content)
-                else -> content.toXmlEventJson(this)
-            })
+            listOf(
+                when (val content = item.content) {
+                    is ItemContent.XmlType -> typeFromXmlType(content)
+                    else -> content.toXmlEventJson(this)
+                },
+            )
         }
 
     /**
@@ -4722,7 +4755,8 @@ public class YDoc(
             is ItemContent.TextFormat,
             is ItemContent.NativeTextFormat,
             is ItemContent.XmlNode,
-            is ItemContent.Deleted -> Unit
+            is ItemContent.Deleted,
+            -> Unit
         }
     }
 
@@ -4790,7 +4824,8 @@ public class YDoc(
     private fun needsPreliminaryVisit(value: Any?): Boolean = when (value) {
         is AbstractYType, is YTextDelta, is YTextDeepDelta, is YArrayDeepDelta,
         is YMapDeepDelta, is YXmlFragmentDeepDelta, is YXmlElementDeepDelta,
-        is Map<*, *>, is Iterable<*>, is Array<*> -> true
+        is Map<*, *>, is Iterable<*>, is Array<*>,
+        -> true
         else -> false
     }
 
@@ -4874,7 +4909,8 @@ public class YDoc(
             is YMap -> type.preliminaryMap.values.forEach(::validateStoreValue)
             is YText -> type.preliminaryOperationValues.forEach(::validateStoreValue)
             is YXmlElementType,
-            is YXmlFragment -> {
+            is YXmlFragment,
+            -> {
                 type.preliminaryList.forEach { child ->
                     require(child is AbstractYType || child is YXmlNode) {
                         "unsupported preliminary XML child: ${child?.let { it::class.qualifiedName }}"
@@ -4901,7 +4937,8 @@ public class YDoc(
         is ItemContent.TextFormat,
         is ItemContent.NativeTextFormat,
         is ItemContent.XmlNode,
-        is ItemContent.Deleted -> emptySet()
+        is ItemContent.Deleted,
+        -> emptySet()
     }
 
     private fun YValue.nestedTypeRefNames(): Set<String> = when (this) {
@@ -5027,7 +5064,8 @@ public class YDoc(
         is ItemContent.NativeTextFormat,
         is ItemContent.XmlType,
         is ItemContent.XmlNode,
-        is ItemContent.Deleted -> emptyList()
+        is ItemContent.Deleted,
+        -> emptyList()
     }
 
     private fun ItemContent.hasSubdocRefs(): Boolean = when (this) {
@@ -5041,7 +5079,8 @@ public class YDoc(
         is ItemContent.NativeTextFormat,
         is ItemContent.XmlType,
         is ItemContent.XmlNode,
-        is ItemContent.Deleted -> false
+        is ItemContent.Deleted,
+        -> false
     }
 
     private fun YValue.hasSubdocRefs(): Boolean = when (this) {
@@ -5072,7 +5111,8 @@ public class YDoc(
         val callbacks = mutableListOf<() -> Unit>()
         when (event.name) {
             "load",
-            "destroy" -> docOnlyEventListeners[event.name].orEmpty().toList().forEach { listener ->
+            "destroy",
+            -> docOnlyEventListeners[event.name].orEmpty().toList().forEach { listener ->
                 callbacks.add { listener(this) }
             }
             "sync" -> syncEventListeners.toList().forEach { listener ->
@@ -5448,11 +5488,14 @@ public class YEvent(
         get() = when (target.kind) {
             RootKind.Array,
             RootKind.XmlFragment,
-            RootKind.XmlElement -> arrayDelta
+            RootKind.XmlElement,
+            -> arrayDelta
             RootKind.Map,
-            RootKind.XmlHook -> mapDelta
+            RootKind.XmlHook,
+            -> mapDelta
             RootKind.Text,
-            RootKind.XmlText -> textDelta
+            RootKind.XmlText,
+            -> textDelta
         }
 
     public val deltaDeep: Any
@@ -5473,22 +5516,27 @@ public class YEvent(
             when (target.kind) {
                 RootKind.Array -> return (target.renderDeepDelta(options) as YArrayDeepDelta).delta
                 RootKind.Text,
-                RootKind.XmlText -> return (target.renderDeepDelta(options) as YTextDeepDelta).delta
+                RootKind.XmlText,
+                -> return (target.renderDeepDelta(options) as YTextDeepDelta).delta
                 RootKind.XmlFragment -> return (target.renderDeepDelta(options) as YXmlFragmentDeepDelta).delta
                 RootKind.XmlElement -> return (target.renderDeepDelta(options) as YXmlElementDeepDelta).children
                 RootKind.Map,
-                RootKind.XmlHook -> Unit
+                RootKind.XmlHook,
+                -> Unit
             }
         }
         val options = DeepDeltaRenderOptions(renderer = renderer)
         return when (target.kind) {
             RootKind.Array,
             RootKind.XmlFragment,
-            RootKind.XmlElement -> arrayDelta.toDeepDeltaValues(options)
+            RootKind.XmlElement,
+            -> arrayDelta.toDeepDeltaValues(options)
             RootKind.Map,
-            RootKind.XmlHook -> mapDelta.toDeepDeltaValues(options)
+            RootKind.XmlHook,
+            -> mapDelta.toDeepDeltaValues(options)
             RootKind.Text,
-            RootKind.XmlText -> textDelta.toDeepDeltaValues(options)
+            RootKind.XmlText,
+            -> textDelta.toDeepDeltaValues(options)
         }
     }
 
@@ -5539,7 +5587,8 @@ private fun Map<String, YMapChange>.toMapDelta(): YMapDelta {
     toSortedMap().forEach { (key, change) ->
         when (change.action) {
             YMapChangeAction.Add,
-            YMapChangeAction.Update -> delta.setAttr(key, change.newValue, change.oldValue)
+            YMapChangeAction.Update,
+            -> delta.setAttr(key, change.newValue, change.oldValue)
             YMapChangeAction.Delete -> delta.deleteAttr(key, change.oldValue)
         }
     }
@@ -5557,15 +5606,18 @@ internal fun ItemContent.directTypeRef(): YValue.TypeRef? = when (this) {
     is ItemContent.TextFormat,
     is ItemContent.NativeTextFormat,
     is ItemContent.XmlNode,
-    is ItemContent.Deleted -> null
+    is ItemContent.Deleted,
+    -> null
 }
 
 private fun ItemContent.withRemoteParentKind(kind: RootKind): ItemContent = when (this) {
     is ItemContent.Value -> when (kind) {
         RootKind.Map,
-        RootKind.XmlHook -> ItemContent.MapEntry(value)
+        RootKind.XmlHook,
+        -> ItemContent.MapEntry(value)
         RootKind.Text,
-        RootKind.XmlText -> if (value is YValue.SubdocRef) ItemContent.TextEmbed(value, kind = kind) else copy(kind = kind)
+        RootKind.XmlText,
+        -> if (value is YValue.SubdocRef) ItemContent.TextEmbed(value, kind = kind) else copy(kind = kind)
         else -> copy(kind = kind)
     }
     is ItemContent.MapEntry ->
@@ -5588,7 +5640,11 @@ private fun ItemContent.withRemoteParentKind(kind: RootKind): ItemContent = when
         kind == RootKind.XmlText ||
         kind == RootKind.XmlFragment ||
         kind == RootKind.XmlElement
-    ) copy(kind = kind) else this
+    ) {
+        copy(kind = kind)
+    } else {
+        this
+    }
     is ItemContent.TextEmbed ->
         if (kind !in setOf(RootKind.Map, RootKind.XmlHook)) copy(kind = kind) else this
     is ItemContent.TextFormat -> if (kind == RootKind.Text || kind == RootKind.XmlText) copy(kind = kind) else this
@@ -5627,7 +5683,8 @@ private fun List<StoreItem>.withNativeTextFormatting(): MutableList<StoreItem> {
                 is ItemContent.NativeTextFormat -> activeAttributes[content.key] = content.value
                 is ItemContent.Text,
                 is ItemContent.TextEmbed,
-                is ItemContent.XmlType -> add(
+                is ItemContent.XmlType,
+                -> add(
                     item.copy(content = content.withTextAttributesOrNull(content.effectiveTextAttributes(activeAttributes))!!),
                 )
                 else -> Unit
@@ -5845,7 +5902,8 @@ private fun List<StoreItem>.toIdSet(): IdSet {
 private fun List<StoreItem>.logicalEventItemCount(): Int = fold(0L) { count, item ->
     val increment = when (item.content) {
         is ItemContent.ArrayValues,
-        is ItemContent.MapEntries -> item.length
+        is ItemContent.MapEntries,
+        -> item.length
         else -> 1L
     }
     checkedClockAdd(count, increment, "transaction item count")
@@ -5868,7 +5926,7 @@ public data class YDocEvent(
     val synced: Boolean? = null,
 )
 
-    internal data class RestoreItem(
+internal data class RestoreItem(
     val item: StoreItem,
     val anchorAfterOriginal: Boolean,
 )

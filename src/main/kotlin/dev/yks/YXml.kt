@@ -1,9 +1,9 @@
 package dev.yks
 
-import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import org.w3c.dom.Node
+import javax.xml.parsers.DocumentBuilderFactory
 
 /** JVM adaptation of the optional hook renderer accepted by Yjs XML `toDOM` methods. */
 public fun interface YXmlDomHook {
@@ -1734,7 +1734,8 @@ internal fun xmlAttrsToString(attrs: Map<String, Any?>): String =
 internal fun xmlAttrValueToString(value: Any?): String = when (value) {
     null -> "null"
     Lib0Undefined,
-    YValue.Undefined -> "undefined"
+    YValue.Undefined,
+    -> "undefined"
     is String -> value
     is Char -> value.toString()
     is Boolean -> value.toString()
@@ -1754,14 +1755,16 @@ internal fun xmlAttrValueToString(value: Any?): String = when (value) {
     is YXmlFragment -> value.toString()
     is YXmlNode -> value.toString()
     is AbstractYType,
-    is YDoc -> "[object Object]"
+    is YDoc,
+    -> "[object Object]"
     else -> value.toString()
 }
 
 private fun xmlArrayEntryToString(value: Any?): String = when (value) {
     null,
     Lib0Undefined,
-    YValue.Undefined -> ""
+    YValue.Undefined,
+    -> ""
     else -> xmlAttrValueToString(value)
 }
 
@@ -1804,12 +1807,13 @@ internal fun renderXmlTextDelta(delta: YTextDelta): String =
     }
 
 private fun xmlFormatAttrsToString(value: Any?): String = when (value) {
-    is Map<*, *> -> value.entries
-        .filter { (key, _) -> key is String }
-        .sortedBy { (key, _) -> key as String }
-        .joinToString(separator = "") { (key, attrValue) ->
-            " $key=\"${xmlAttrValueToString(attrValue)}\""
-        }
+    is Map<*, *> ->
+        value.entries
+            .filter { (key, _) -> key is String }
+            .sortedBy { (key, _) -> key as String }
+            .joinToString(separator = "") { (key, attrValue) ->
+                " $key=\"${xmlAttrValueToString(attrValue)}\""
+            }
     is String -> value.mapIndexed { index, char ->
         " $index=\"${xmlAttrValueToString(char)}\""
     }.joinToString(separator = "")

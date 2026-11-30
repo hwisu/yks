@@ -1,14 +1,14 @@
 package dev.yks
 
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Base64
 import kotlin.io.path.absolutePathString
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import org.junit.jupiter.api.Tag
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Timeout
 
 @Tag("yjs-interop")
 internal class YjsDifferentialFuzzTest {
@@ -282,11 +282,12 @@ internal class YjsDifferentialFuzzTest {
         is ByteArray -> canonical(value.map(Byte::toInt))
         is List<*> -> value.joinToString(",", "[", "]", transform = ::canonical)
         is Array<*> -> value.joinToString(",", "[", "]", transform = ::canonical)
-        is Map<*, *> -> value.entries
-            .sortedBy { (key, _) -> key.toString() }
-            .joinToString(",", "{", "}") { (key, nested) ->
-                "${toJsonLiteral(key.toString())}:${canonical(nested)}"
-            }
+        is Map<*, *> ->
+            value.entries
+                .sortedBy { (key, _) -> key.toString() }
+                .joinToString(",", "{", "}") { (key, nested) ->
+                    "${toJsonLiteral(key.toString())}:${canonical(nested)}"
+                }
         is String -> toJsonLiteral(value)
         is Boolean -> value.toString()
         is Number -> if (value.toDouble() % 1.0 == 0.0) value.toLong().toString() else value.toString()

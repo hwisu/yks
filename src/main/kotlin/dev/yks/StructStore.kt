@@ -225,6 +225,7 @@ public class StructStore(private val owner: YDoc? = null) {
     private val itemsByParent: MutableMap<String, ParentItemIndex> = mutableMapOf()
     private val mapItemsByParentKey = ParentKeyTable<LinkedHashMap<Id, StoreItem>>()
     private val mapKeysByParent: MutableMap<String, LinkedHashSet<String>> = mutableMapOf()
+
     // Standard Yjs ContentType names are derived from the owner ID and therefore have exactly one
     // owner. Keep that overwhelmingly common case as one map entry instead of allocating a
     // LinkedHashMap plus entry per nested type. The secondary table preserves deterministic
@@ -236,6 +237,7 @@ public class StructStore(private val owner: YDoc? = null) {
     private val mapEntriesCache = ParentKeyTable<List<StoreItem>>()
     private val mapOrderCache = ParentKeyTable<List<StoreItem>>()
     private val mapOrderPositions = ParentKeyTable<Map<Id, Int>>()
+
     // A cached absence is a real answer here, so reads probe membership rather than nullness.
     private val mapCurrentCache = ParentKeyTable<StoreItem?>()
     private val visibleLengths: MutableMap<String, LongArray> = mutableMapOf()
@@ -408,7 +410,9 @@ public class StructStore(private val owner: YDoc? = null) {
         if (
             (left != null && item.id.clock < left.endClock()) ||
             (right != null && right.id.clock < itemEnd)
-        ) return false
+        ) {
+            return false
+        }
         clearLookupHint(item.id.client)
         structs.add(insertionIndex, item)
         recordAdded(item)
@@ -578,7 +582,9 @@ public class StructStore(private val owner: YDoc? = null) {
                 left.id.client != right.id.client ||
                 left.endClock() != right.id.clock ||
                 left.requiresClockContinuity != right.requiresClockContinuity
-            ) return false
+            ) {
+                return false
+            }
             captureClientBeforeMutation(left.id.client)
             clearLookupHint(left.id.client)
             val mergedLength = checkedClockAdd(left.length, right.length, "merged GC length")
@@ -624,7 +630,9 @@ public class StructStore(private val owner: YDoc? = null) {
             left.requiresClockContinuity != right.requiresClockContinuity ||
             left.unresolvedParent != right.unresolvedParent ||
             left.countable != right.countable
-        ) return false
+        ) {
+            return false
+        }
 
         captureClientBeforeMutation(left.id.client)
         clearLookupHint(left.id.client)
@@ -851,15 +859,21 @@ public class StructStore(private val owner: YDoc? = null) {
                                     val offset = (targetClock - item.id.clock)
                                         .toNonNegativeInt("packed map state-vector offset")
                                     val values = current.values.drop(offset)
-                                    if (values.size == 1) ItemContent.MapEntry(values.single())
-                                    else current.copy(values = values)
+                                    if (values.size == 1) {
+                                        ItemContent.MapEntry(values.single())
+                                    } else {
+                                        current.copy(values = values)
+                                    }
                                 }
                                 is ItemContent.ArrayValues -> {
                                     val offset = (targetClock - item.id.clock)
                                         .toNonNegativeInt("packed array state-vector offset")
                                     val values = current.values.drop(offset)
-                                    if (values.size == 1) ItemContent.Value(values.single())
-                                    else current.copy(values = values)
+                                    if (values.size == 1) {
+                                        ItemContent.Value(values.single())
+                                    } else {
+                                        current.copy(values = values)
+                                    }
                                 }
                             }
                             add(
@@ -1314,7 +1328,9 @@ public class StructStore(private val owner: YDoc? = null) {
             mapOrderCache.isEmpty &&
             mapOrderPositions.isEmpty &&
             mapCurrentCache.isEmpty
-        ) return
+        ) {
+            return
+        }
         val key = item.parentSub
         mapEntriesCache.remove(item.parent, key)
         mapOrderCache.remove(item.parent, key)
@@ -1481,7 +1497,8 @@ public class StructStore(private val owner: YDoc? = null) {
                     }
                     is ItemContent.Text,
                     is ItemContent.TextEmbed,
-                    is ItemContent.XmlType -> {
+                    is ItemContent.XmlType,
+                    -> {
                         val stored = content.storedTextAttributes()
                         val attributes = if (stored.isEmpty()) {
                             activeWithoutNulls
@@ -1536,7 +1553,9 @@ public class StructStore(private val owner: YDoc? = null) {
             firstContent !is ItemContent.ArrayValues &&
             firstContent !is ItemContent.MapEntry &&
             firstContent !is ItemContent.MapEntries
-        ) return null
+        ) {
+            return null
+        }
         for (index in firstIndex + 1 until endIndex) {
             val left = structs[index - 1]
             val right = structs[index]
@@ -1551,7 +1570,9 @@ public class StructStore(private val owner: YDoc? = null) {
                 firstItem.isGc != right.isGc ||
                 firstItem.unresolvedParent != right.unresolvedParent ||
                 firstItem.countable != right.countable
-            ) return null
+            ) {
+                return null
+            }
             when (firstContent) {
                 is ItemContent.Text -> {
                     val content = right.content as? ItemContent.Text ?: return null
@@ -1559,18 +1580,26 @@ public class StructStore(private val owner: YDoc? = null) {
                         firstContent.kind != content.kind ||
                         firstContent.attributes != content.attributes ||
                         firstContent.baseAttributes != content.baseAttributes
-                    ) return null
+                    ) {
+                        return null
+                    }
                 }
                 is ItemContent.MapEntry,
-                is ItemContent.MapEntries -> if (
+                is ItemContent.MapEntries,
+                -> if (
                     right.content !is ItemContent.MapEntry &&
                     right.content !is ItemContent.MapEntries
-                ) return null
+                ) {
+                    return null
+                }
                 is ItemContent.Value,
-                is ItemContent.ArrayValues -> if (
+                is ItemContent.ArrayValues,
+                -> if (
                     right.content !is ItemContent.Value &&
                     right.content !is ItemContent.ArrayValues
-                ) return null
+                ) {
+                    return null
+                }
             }
         }
 
@@ -1595,7 +1624,8 @@ public class StructStore(private val owner: YDoc? = null) {
                 )
             }
             is ItemContent.MapEntry,
-            is ItemContent.MapEntries -> {
+            is ItemContent.MapEntries,
+            -> {
                 val values = ArrayList<YValue>()
                 for (index in firstIndex until endIndex) {
                     when (val content = structs[index].content) {
@@ -1607,7 +1637,8 @@ public class StructStore(private val owner: YDoc? = null) {
                 ItemContent.MapEntries(values)
             }
             is ItemContent.Value,
-            is ItemContent.ArrayValues -> {
+            is ItemContent.ArrayValues,
+            -> {
                 val values = ArrayList<YValue>()
                 for (index in firstIndex until endIndex) {
                     when (val content = structs[index].content) {

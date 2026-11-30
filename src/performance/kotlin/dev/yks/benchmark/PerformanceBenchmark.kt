@@ -1,11 +1,11 @@
 package dev.yks.benchmark
 
+import dev.yks.UndoManager
+import dev.yks.UndoManagerOptions
 import dev.yks.YDoc
 import dev.yks.YDocOptions
 import dev.yks.YDocRuntimeOptions
 import dev.yks.YThreadAccessPolicy
-import dev.yks.UndoManager
-import dev.yks.UndoManagerOptions
 import dev.yks.createAbsolutePositionFromRelativePosition
 import dev.yks.createRelativePositionFromTypeIndex
 import dev.yks.diffUpdateV2

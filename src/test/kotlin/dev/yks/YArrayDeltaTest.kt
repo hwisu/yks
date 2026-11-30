@@ -85,11 +85,13 @@ internal class YArrayDeltaTest {
         array.push(listOf("a", "b", "c"))
         array.useRenderer(renderer)
 
-        array.applyDelta(listOf(
-            YArrayDeltaOp(retain = 1),
-            YArrayDeltaOp(insert = listOf("!")),
-            YArrayDeltaOp(delete = 1),
-        ))
+        array.applyDelta(
+            listOf(
+                YArrayDeltaOp(retain = 1),
+                YArrayDeltaOp(insert = listOf("!")),
+                YArrayDeltaOp(delete = 1),
+            ),
+        )
 
         assertEquals(listOf("a", "b", "!"), array.toArray())
     }

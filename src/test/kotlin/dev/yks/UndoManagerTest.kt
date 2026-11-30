@@ -1219,26 +1219,34 @@ internal class UndoManagerTest {
         textChild.format(3, 4, mapOf("bold" to true))
 
         val formatted = YXmlFragmentDeepDelta(
-            delta = listOf(YArrayDeltaOp(insert = listOf(
-                YXmlElementDeepDelta(
-                    nodeName = "p",
-                    children = listOf(
-                        YTextDeepDelta(
-                            delta = YTextDelta()
-                                .insert("con")
-                                .insert("tent", mapOf("bold" to true)),
+            delta = listOf(
+                YArrayDeltaOp(
+                    insert = listOf(
+                        YXmlElementDeepDelta(
+                            nodeName = "p",
+                            children = listOf(
+                                YTextDeepDelta(
+                                    delta = YTextDelta()
+                                        .insert("con")
+                                        .insert("tent", mapOf("bold" to true)),
+                                ),
+                            ),
                         ),
                     ),
                 ),
-            ))),
+            ),
         )
         val plain = YXmlFragmentDeepDelta(
-            delta = listOf(YArrayDeltaOp(insert = listOf(
-                YXmlElementDeepDelta(
-                    nodeName = "p",
-                    children = listOf(YTextDeepDelta(delta = YTextDelta().insert("content"))),
+            delta = listOf(
+                YArrayDeltaOp(
+                    insert = listOf(
+                        YXmlElementDeepDelta(
+                            nodeName = "p",
+                            children = listOf(YTextDeepDelta(delta = YTextDelta().insert("content"))),
+                        ),
+                    ),
                 ),
-            ))),
+            ),
         )
 
         assertEquals(formatted, fragment.toDeltaDeep())

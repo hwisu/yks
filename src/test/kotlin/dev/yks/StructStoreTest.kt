@@ -1,9 +1,9 @@
 package dev.yks
 
-import java.time.Duration
-import java.util.Base64
 import org.junit.jupiter.api.assertTimeout
 import org.junit.jupiter.api.assertTimeoutPreemptively
+import java.time.Duration
+import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

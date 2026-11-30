@@ -1,0 +1,5 @@
+[default]
+extend-ignore-re = [
+  # Single-letter text fixtures, e.g. "ba" after inserting "b" before "a".
+  "\"ba\"",
+]

@@ -5,6 +5,7 @@ import dev.yks.experimental.v14.DeltaValue
 import dev.yks.experimental.v14.ExperimentalYjs14Api
 import dev.yks.experimental.v14.asV14Type
 import dev.yks.experimental.v14.getType
+import org.junit.jupiter.api.Tag
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Base64
@@ -12,7 +13,6 @@ import kotlin.io.path.deleteIfExists
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.junit.jupiter.api.Tag
 
 @Tag("yjs-interop")
 internal class Yjs14InteropTest {

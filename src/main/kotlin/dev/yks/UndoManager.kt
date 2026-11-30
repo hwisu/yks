@@ -39,6 +39,7 @@ public class StackItem internal constructor(
     public val meta: MutableMap<Any?, Any?> = linkedMapOf()
     public val inserts: IdSet get() = explicitInserts?.copy() ?: insertedItems.toIdSet()
     public val deletes: IdSet get() = explicitDeletes?.copy() ?: deletedItems.map { it.item }.toIdSet()
+
     // Normalization can cancel an insert/delete pair that is still protected from GC.
     internal var deletionsBeforeCancellation: IdSet? = null
     public val insertedCount: Int get() = explicitInserts?.rangeLengthAsInt() ?: insertedItems
@@ -482,10 +483,12 @@ public class UndoManager private constructor(
         deletedItems = deletedItems + other.deletedItems,
     ).also { merged ->
         if (deletionsBeforeCancellation != null || other.deletionsBeforeCancellation != null) {
-            merged.deletionsBeforeCancellation = mergeIdSets(listOf(
-                deletionsBeforeCancellation ?: deletes,
-                other.deletionsBeforeCancellation ?: other.deletes,
-            ))
+            merged.deletionsBeforeCancellation = mergeIdSets(
+                listOf(
+                    deletionsBeforeCancellation ?: deletes,
+                    other.deletionsBeforeCancellation ?: other.deletes,
+                ),
+            )
         }
     }
 

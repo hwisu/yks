@@ -113,10 +113,12 @@ public sealed interface YValue {
                 )
                 is List<*> -> ListValue(value.map { callRecursive(it) })
                 is Array<*> -> ListValue(value.map { callRecursive(it) })
-                is Map<*, *> -> MapValue(value.entries.associate { (key, nested) ->
-                    require(key is String) { "YValue map keys must be strings" }
-                    key to callRecursive(nested)
-                })
+                is Map<*, *> -> MapValue(
+                    value.entries.associate { (key, nested) ->
+                        require(key is String) { "YValue map keys must be strings" }
+                        key to callRecursive(nested)
+                    },
+                )
                 else -> fromScalar(value)
             }
         }
@@ -248,11 +250,13 @@ private val readNestedYValue = DeepRecursiveFunction<BinaryDecoder, YValue> { de
             decoder.decodeBudget.enter()
             try {
                 val size = decoder.readVarUInt().toDecodedCount()
-                YValue.MapValue(buildMap {
-                    repeat(size) {
-                        put(decoder.readString(), callRecursive(decoder))
-                    }
-                })
+                YValue.MapValue(
+                    buildMap {
+                        repeat(size) {
+                            put(decoder.readString(), callRecursive(decoder))
+                        }
+                    },
+                )
             } finally {
                 decoder.decodeBudget.exit()
             }

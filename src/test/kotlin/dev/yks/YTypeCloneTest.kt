@@ -124,13 +124,17 @@ internal class YTypeCloneTest {
         assertEquals("source", xml.getAttr("role"))
         assertEquals("clone", clonedFragment.getAttr("role"))
         assertEquals(
-            mapOf("root" to mapOf("xml" to listOf(
-                mapOf(
-                    "nodeName" to "p",
-                    "attributes" to mapOf("class" to "lead"),
-                    "children" to listOf("hello"),
+            mapOf(
+                "root" to mapOf(
+                    "xml" to listOf(
+                        mapOf(
+                            "nodeName" to "p",
+                            "attributes" to mapOf("class" to "lead"),
+                            "children" to listOf("hello"),
+                        ),
+                    ),
                 ),
-            ))),
+            ),
             target.toJson(),
         )
     }

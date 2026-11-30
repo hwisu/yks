@@ -1,10 +1,10 @@
 package dev.yks
 
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertEquals
-import org.junit.jupiter.api.Tag
-import org.junit.jupiter.api.Test
 
 @Tag("yjs-interop")
 internal class MapTextInteropParityTest {

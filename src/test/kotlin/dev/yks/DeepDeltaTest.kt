@@ -30,17 +30,23 @@ internal class DeepDeltaTest {
                         delta = YTextDelta().insert("hello", mapOf("bold" to true)),
                     ),
                 ),
-                delta = listOf(YArrayDeltaOp(insert = listOf(
-                    "lead",
-                    mapOf("child" to YMapDeepDelta(
-                        attrs = mapOf(
-                            "body" to YTextDeepDelta(
-                                delta = YTextDelta().insert("hello", mapOf("bold" to true)),
+                delta = listOf(
+                    YArrayDeltaOp(
+                        insert = listOf(
+                            "lead",
+                            mapOf(
+                                "child" to YMapDeepDelta(
+                                    attrs = mapOf(
+                                        "body" to YTextDeepDelta(
+                                            delta = YTextDelta().insert("hello", mapOf("bold" to true)),
+                                        ),
+                                    ),
+                                ),
                             ),
+                            YTextDeepDelta(delta = YTextDelta().insert("hello", mapOf("bold" to true))),
                         ),
-                    )),
-                    YTextDeepDelta(delta = YTextDelta().insert("hello", mapOf("bold" to true))),
-                ))),
+                    ),
+                ),
             ),
             root.toDeltaDeep(),
         )
@@ -55,18 +61,30 @@ internal class DeepDeltaTest {
         root.push(nestedText)
 
         assertEquals(
-            YArrayDeepDelta(delta = listOf(YArrayDeltaOp(insert = listOf(
-                YTextDeepDelta(delta = YTextDelta().insert("hello")),
-            )))),
+            YArrayDeepDelta(
+                delta = listOf(
+                    YArrayDeltaOp(
+                        insert = listOf(
+                            YTextDeepDelta(delta = YTextDelta().insert("hello")),
+                        ),
+                    ),
+                ),
+            ),
             root.delta,
         )
 
         nestedText.insert(nestedText.length, "!")
 
         assertEquals(
-            YArrayDeepDelta(delta = listOf(YArrayDeltaOp(insert = listOf(
-                YTextDeepDelta(delta = YTextDelta().insert("hello!")),
-            )))),
+            YArrayDeepDelta(
+                delta = listOf(
+                    YArrayDeltaOp(
+                        insert = listOf(
+                            YTextDeepDelta(delta = YTextDelta().insert("hello!")),
+                        ),
+                    ),
+                ),
+            ),
             root.delta,
         )
 
@@ -258,16 +276,20 @@ internal class DeepDeltaTest {
         assertEquals(
             YXmlFragmentDeepDelta(
                 attrs = mapOf("kind" to "doc"),
-                delta = listOf(YArrayDeltaOp(insert = listOf(
-                    YXmlElementDeepDelta(
-                        nodeName = "p",
-                        attrs = mapOf("class" to "intro", "order" to 1L),
-                        children = listOf(
-                            "hello",
-                            YXmlElementDeepDelta(nodeName = "br"),
+                delta = listOf(
+                    YArrayDeltaOp(
+                        insert = listOf(
+                            YXmlElementDeepDelta(
+                                nodeName = "p",
+                                attrs = mapOf("class" to "intro", "order" to 1L),
+                                children = listOf(
+                                    "hello",
+                                    YXmlElementDeepDelta(nodeName = "br"),
+                                ),
+                            ),
                         ),
                     ),
-                ))),
+                ),
             ),
             fragment.toDeltaDeep(),
         )
@@ -386,10 +408,12 @@ internal class DeepDeltaTest {
         val target = YDoc(clientId = 2)
         val sourceXml = source.getXmlFragment("xml")
         sourceXml.setAttr("kind", "doc")
-        sourceXml.push(YXmlElement("p").also { element ->
-            element.setAttr("class", "intro")
-            element.push(YXmlText("hello"))
-        })
+        sourceXml.push(
+            YXmlElement("p").also { element ->
+                element.setAttr("class", "intro")
+                element.push(YXmlText("hello"))
+            },
+        )
 
         val targetXml = target.getXmlFragment("xml")
         targetXml.applyDeltaDeep(sourceXml.toDeltaDeep())
@@ -563,10 +587,12 @@ internal class DeepDeltaTest {
 
         assertEquals(setOf("items"), diff.roots.keys)
         assertEquals(
-            YArrayDeepDelta(delta = listOf(
-                YArrayDeltaOp(retain = 1),
-                YArrayDeltaOp(insert = listOf("b"), attributes = mapOf("insert" to emptyList<String>())),
-            )),
+            YArrayDeepDelta(
+                delta = listOf(
+                    YArrayDeltaOp(retain = 1),
+                    YArrayDeltaOp(insert = listOf("b"), attributes = mapOf("insert" to emptyList<String>())),
+                ),
+            ),
             diff.roots["items"],
         )
     }
@@ -632,9 +658,11 @@ internal class DeepDeltaTest {
         assertEquals(
             YMapDeepDelta(
                 attrs = mapOf(
-                    "nested" to YArrayDeepDelta(delta = listOf(
-                        YArrayDeltaOp(insert = listOf(1L), attributes = mapOf("insert" to emptyList<String>())),
-                    )),
+                    "nested" to YArrayDeepDelta(
+                        delta = listOf(
+                            YArrayDeltaOp(insert = listOf(1L), attributes = mapOf("insert" to emptyList<String>())),
+                        ),
+                    ),
                     "newk" to YAttributeDelta(42L, mapOf("insert" to emptyList<String>())),
                 ),
             ),
@@ -659,9 +687,11 @@ internal class DeepDeltaTest {
         )
 
         assertEquals(
-            YMapDeepDelta(attrs = mapOf(
-                "title" to YAttributeDelta("hello", mapOf("insert" to listOf("alice"))),
-            )),
+            YMapDeepDelta(
+                attrs = mapOf(
+                    "title" to YAttributeDelta("hello", mapOf("insert" to listOf("alice"))),
+                ),
+            ),
             diff.roots["meta"],
         )
     }
@@ -670,15 +700,20 @@ internal class DeepDeltaTest {
     fun diffDocsToDeltaRendersDeletedXmlTypeAttrsWithDeleteAttribution() {
         val previous = YDoc(clientId = 1, gc = false)
         previous.getXmlFragment("xml").setAttr("id", "C")
-        val next = cloneDoc(previous).also { it.clientId = 2; it.gc = false }
+        val next = cloneDoc(previous).also {
+            it.clientId = 2
+            it.gc = false
+        }
 
         next.getXmlFragment("xml").deleteAttr("id")
         val diff = diffDocsToDelta(previous, next)
 
         assertEquals(
-            YXmlFragmentDeepDelta(attrs = mapOf(
-                "id" to YAttributeDelta("C", mapOf("delete" to emptyList<String>())),
-            )),
+            YXmlFragmentDeepDelta(
+                attrs = mapOf(
+                    "id" to YAttributeDelta("C", mapOf("delete" to emptyList<String>())),
+                ),
+            ),
             diff.roots["xml"],
         )
     }
@@ -696,18 +731,20 @@ internal class DeepDeltaTest {
         val rendered = next.getXmlFragment("frag").toDeltaDeep(createDiffRenderer(previous, next))
 
         assertEquals(
-            YXmlFragmentDeepDelta(delta = listOf(
-                YArrayDeltaOp(
-                    insert = listOf(
-                        YXmlElementDeepDelta(
-                            nodeName = "item",
-                            attrs = mapOf("id" to YAttributeDelta("C", mapOf("delete" to emptyList<String>()))),
-                            children = listOf("hello"),
+            YXmlFragmentDeepDelta(
+                delta = listOf(
+                    YArrayDeltaOp(
+                        insert = listOf(
+                            YXmlElementDeepDelta(
+                                nodeName = "item",
+                                attrs = mapOf("id" to YAttributeDelta("C", mapOf("delete" to emptyList<String>()))),
+                                children = listOf("hello"),
+                            ),
                         ),
+                        attributes = mapOf("delete" to emptyList<String>()),
                     ),
-                    attributes = mapOf("delete" to emptyList<String>()),
                 ),
-            )),
+            ),
             rendered,
         )
         assertFalse(rendered.hasDeepDeleteOp())
@@ -727,25 +764,31 @@ internal class DeepDeltaTest {
 
         map.setAttr("test", 42)
         assertEquals(
-            YMapDeepDelta(attrs = mapOf(
-                "test" to YAttributeDelta(42L, mapOf("insert" to emptyList<String>())),
-            )),
+            YMapDeepDelta(
+                attrs = mapOf(
+                    "test" to YAttributeDelta(42L, mapOf("insert" to emptyList<String>())),
+                ),
+            ),
             map.toDeltaDeep(renderer),
         )
 
         map.setAttr("test", "fourtytwo")
         assertEquals(
-            YMapDeepDelta(attrs = mapOf(
-                "test" to YAttributeDelta("fourtytwo", mapOf("insert" to emptyList<String>())),
-            )),
+            YMapDeepDelta(
+                attrs = mapOf(
+                    "test" to YAttributeDelta("fourtytwo", mapOf("insert" to emptyList<String>())),
+                ),
+            ),
             map.toDeltaDeep(renderer),
         )
 
         map.deleteAttr("test")
         assertEquals(
-            YMapDeepDelta(attrs = mapOf(
-                "test" to YAttributeDelta("fourtytwo", mapOf("delete" to emptyList<String>())),
-            )),
+            YMapDeepDelta(
+                attrs = mapOf(
+                    "test" to YAttributeDelta("fourtytwo", mapOf("delete" to emptyList<String>())),
+                ),
+            ),
             map.toDeltaDeep(renderer),
         )
     }
@@ -842,9 +885,11 @@ internal class DeepDeltaTest {
         doc.applyDeltaDeep(
             YDocDeepDelta(
                 roots = mapOf(
-                    "meta" to YMapDeepDelta(attrs = mapOf(
-                        "title" to YAttributeDelta("hello", mapOf("insert" to listOf("alice"))),
-                    )),
+                    "meta" to YMapDeepDelta(
+                        attrs = mapOf(
+                            "title" to YAttributeDelta("hello", mapOf("insert" to listOf("alice"))),
+                        ),
+                    ),
                 ),
             ),
         )
@@ -869,9 +914,11 @@ internal class DeepDeltaTest {
         )
 
         assertEquals(
-            YArrayDeepDelta(delta = listOf(
-                YArrayDeltaOp(insert = listOf("a"), attributes = mapOf("insert" to listOf("alice"))),
-            )),
+            YArrayDeepDelta(
+                delta = listOf(
+                    YArrayDeltaOp(insert = listOf("a"), attributes = mapOf("insert" to listOf("alice"))),
+                ),
+            ),
             diff.roots["items"],
         )
     }
@@ -880,15 +927,20 @@ internal class DeepDeltaTest {
     fun diffDocsToDeltaRendersArraySequenceDeleteAttributions() {
         val previous = YDoc(clientId = 1, gc = false)
         previous.getArray("items").push("a")
-        val next = cloneDoc(previous).also { it.clientId = 2; it.gc = false }
+        val next = cloneDoc(previous).also {
+            it.clientId = 2
+            it.gc = false
+        }
 
         next.getArray("items").delete(0)
         val diff = diffDocsToDelta(previous, next)
 
         assertEquals(
-            YArrayDeepDelta(delta = listOf(
-                YArrayDeltaOp(retain = 1, attributes = mapOf("delete" to emptyList<String>())),
-            )),
+            YArrayDeepDelta(
+                delta = listOf(
+                    YArrayDeltaOp(retain = 1, attributes = mapOf("delete" to emptyList<String>())),
+                ),
+            ),
             diff.roots["items"],
         )
     }
@@ -910,9 +962,11 @@ internal class DeepDeltaTest {
         )
 
         assertEquals(
-            YXmlFragmentDeepDelta(delta = listOf(
-                YArrayDeltaOp(insert = listOf("x"), attributes = mapOf("insert" to listOf("alice"))),
-            )),
+            YXmlFragmentDeepDelta(
+                delta = listOf(
+                    YArrayDeltaOp(insert = listOf("x"), attributes = mapOf("insert" to listOf("alice"))),
+                ),
+            ),
             diff.roots["xml"],
         )
     }
@@ -932,12 +986,14 @@ internal class DeepDeltaTest {
         is YXmlFragmentDeepDelta -> attrs.values.any { it.hasDeepDeleteOp() } || delta.any { it.hasDeepDeleteOp() }
         is YXmlElementDeepDelta -> attrs.values.any { it.hasDeepDeleteOp() } || children.any { it.hasDeepDeleteOp() }
         is YAttributeDelta -> value.hasDeepDeleteOp() || attributes.values.any { it.hasDeepDeleteOp() }
-        is YArrayDeltaOp -> delete != null ||
-            attributes.values.any { it.hasDeepDeleteOp() } ||
-            insert.orEmpty().any { it.hasDeepDeleteOp() }
-        is YTextDeltaOp -> delete != null ||
-            attributes.values.any { it.hasDeepDeleteOp() } ||
-            insert.hasDeepDeleteOp()
+        is YArrayDeltaOp ->
+            delete != null ||
+                attributes.values.any { it.hasDeepDeleteOp() } ||
+                insert.orEmpty().any { it.hasDeepDeleteOp() }
+        is YTextDeltaOp ->
+            delete != null ||
+                attributes.values.any { it.hasDeepDeleteOp() } ||
+                insert.hasDeepDeleteOp()
         is Map<*, *> -> values.any { it.hasDeepDeleteOp() }
         is Iterable<*> -> any { it.hasDeepDeleteOp() }
         is Array<*> -> any { it.hasDeepDeleteOp() }

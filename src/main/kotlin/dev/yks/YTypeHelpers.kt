@@ -251,7 +251,7 @@ public fun typeListDelete(type: AbstractYType, index: Int, length: Int) {
     }
 }
 
-internal const val attributedDeletesMetaKey: String = "attributedDeletes"
+internal const val ATTRIBUTED_DELETES_META_KEY: String = "attributedDeletes"
 
 internal fun recordRendererAttributedDeletes(
     transaction: YTransaction,
@@ -264,8 +264,8 @@ internal fun recordRendererAttributedDeletes(
     val deleteIds = collectRendererAttributedDeletedIds(type, startRendered, length, renderer)
     if (deleteIds.isEmpty()) return
 
-    val existing = transaction.meta[attributedDeletesMetaKey]
-    val attributedDeletes = existing as? IdSet ?: createIdSet().also { transaction.meta[attributedDeletesMetaKey] = it }
+    val existing = transaction.meta[ATTRIBUTED_DELETES_META_KEY]
+    val attributedDeletes = existing as? IdSet ?: createIdSet().also { transaction.meta[ATTRIBUTED_DELETES_META_KEY] = it }
     insertIntoIdSet(attributedDeletes, deleteIds)
     transaction.addChangedType(type)
 }
@@ -321,45 +321,45 @@ private fun collectRendererAttributedDeletedIds(
     ClockRangeCursor(type.doc.sequence(type.name)).forEachRange(
         boundariesForClient = { client -> renderer.clockBoundaries(client) },
     ) { source, startClock, endClock ->
-            val item = source.clockRangeView(startClock, endClock)
-            if (item.content.kind != type.kind || !item.countable) return@forEachRange true
-            val struct = item.toItemStruct(type.doc)
-            val renderedLength = rendererContentLength(renderer, struct)
-            if (renderedLength <= 0) return@forEachRange true
-            val itemStart = rendered
-            val itemEnd = checkedClockAdd(rendered, renderedLength, "rendered item end")
-            if (item.deleted && itemEnd > targetStart && itemStart < targetEnd) {
-                val contents = mutableListOf<AttributedContent>()
-                renderer.readContent(
-                    contents,
-                    item.id.client,
-                    item.id.clock,
-                    deleted = true,
-                    content = struct.content,
-                    renderBehavior = 0,
-                )
-                var contentStart = itemStart
-                contents.forEach { attributed ->
-                    val contentLength = attributed.content.getLength()
-                    val contentEnd = checkedClockAdd(contentStart, contentLength, "rendered content end")
-                    val overlapStart = maxOf(targetStart, contentStart)
-                    val overlapEnd = minOf(targetEnd, contentEnd)
-                    if (overlapEnd > overlapStart) {
-                        deleteIds.add(
-                            item.id.client,
-                            checkedClockAdd(
-                                attributed.clock,
-                                overlapStart - contentStart,
-                                "attributed delete clock",
-                            ),
-                            overlapEnd - overlapStart,
-                        )
-                    }
-                    contentStart = contentEnd
+        val item = source.clockRangeView(startClock, endClock)
+        if (item.content.kind != type.kind || !item.countable) return@forEachRange true
+        val struct = item.toItemStruct(type.doc)
+        val renderedLength = rendererContentLength(renderer, struct)
+        if (renderedLength <= 0) return@forEachRange true
+        val itemStart = rendered
+        val itemEnd = checkedClockAdd(rendered, renderedLength, "rendered item end")
+        if (item.deleted && itemEnd > targetStart && itemStart < targetEnd) {
+            val contents = mutableListOf<AttributedContent>()
+            renderer.readContent(
+                contents,
+                item.id.client,
+                item.id.clock,
+                deleted = true,
+                content = struct.content,
+                renderBehavior = 0,
+            )
+            var contentStart = itemStart
+            contents.forEach { attributed ->
+                val contentLength = attributed.content.getLength()
+                val contentEnd = checkedClockAdd(contentStart, contentLength, "rendered content end")
+                val overlapStart = maxOf(targetStart, contentStart)
+                val overlapEnd = minOf(targetEnd, contentEnd)
+                if (overlapEnd > overlapStart) {
+                    deleteIds.add(
+                        item.id.client,
+                        checkedClockAdd(
+                            attributed.clock,
+                            overlapStart - contentStart,
+                            "attributed delete clock",
+                        ),
+                        overlapEnd - overlapStart,
+                    )
                 }
+                contentStart = contentEnd
             }
-            rendered = itemEnd
-            rendered < targetEnd
+        }
+        rendered = itemEnd
+        rendered < targetEnd
     }
     return deleteIds
 }
@@ -487,7 +487,8 @@ private fun insertTextContent(
             1
         }
         is ContentAny,
-        is ContentJSON -> {
+        is ContentJSON,
+        -> {
             val values = content.getContent()
             parent.doc.transact(origin = origin) {
                 parent.insert(index, values, formats)

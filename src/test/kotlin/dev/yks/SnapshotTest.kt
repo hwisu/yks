@@ -431,11 +431,13 @@ internal class SnapshotTest {
         assertEquals("en", text.getAttribute("lang", initial))
         assertTrue(text.hasAttribute("lang", initial))
         assertEquals(
-            listOf(mapOf(
-                "nodeName" to "p",
-                "attributes" to emptyMap<String, Any?>(),
-                "children" to listOf("old"),
-            )),
+            listOf(
+                mapOf(
+                    "nodeName" to "p",
+                    "attributes" to emptyMap<String, Any?>(),
+                    "children" to listOf("old"),
+                ),
+            ),
             typeXmlFragmentToJsonSnapshot(xml, initial),
         )
         assertEquals("<xml kind=\"old-xml\"><p>old</p></xml>", typeXmlFragmentToStringSnapshot(xml, initial))
@@ -495,11 +497,13 @@ internal class SnapshotTest {
         assertEquals("<p class=\"initial\">old</p>", typeXmlFragmentToStringSnapshot(xml, initial))
         assertEquals("<p class=\"updated\">new<br></br></p>", typeXmlFragmentToStringSnapshot(xml, updated))
         assertEquals(
-            listOf(mapOf(
-                "nodeName" to "p",
-                "attributes" to mapOf("class" to "initial"),
-                "children" to listOf("old"),
-            )),
+            listOf(
+                mapOf(
+                    "nodeName" to "p",
+                    "attributes" to mapOf("class" to "initial"),
+                    "children" to listOf("old"),
+                ),
+            ),
             typeXmlFragmentToJsonSnapshot(xml, initial),
         )
         assertEquals("<p class=\"updated\">new<br></br></p>", xml.toString())

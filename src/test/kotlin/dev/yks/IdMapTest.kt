@@ -37,7 +37,6 @@ internal class IdMapTest {
         assertTrue(map.attrs.containsAll(listOf(a1, a2, a3)))
     }
 
-
     @Test
     fun idMapCanBeConstructedAndIteratedLikeUpstreamExport() {
         val map = IdMap()

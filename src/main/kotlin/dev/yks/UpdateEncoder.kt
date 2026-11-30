@@ -144,17 +144,17 @@ public open class UpdateEncoderV2(
     override fun toByteArray(): ByteArray {
         encodedUpdate?.let { return it.copyOf() }
         return BinaryEncoder().also { encoder ->
-        encoder.writeVarUInt(0)
-        encoder.writeBytes(keyClocks.toByteArray())
-        encoder.writeBytes(clients.toByteArray())
-        encoder.writeBytes(leftClocks.toByteArray())
-        encoder.writeBytes(rightClocks.toByteArray())
-        encoder.writeBytes(infos.toByteArray())
-        encoder.writeBytes(strings.toByteArray())
-        encoder.writeBytes(parentInfos.toByteArray())
-        encoder.writeBytes(typeRefs.toByteArray())
-        encoder.writeBytes(lengths.toByteArray())
-        encoder.writeRawBytes(restEncoder.toByteArray())
+            encoder.writeVarUInt(0)
+            encoder.writeBytes(keyClocks.toByteArray())
+            encoder.writeBytes(clients.toByteArray())
+            encoder.writeBytes(leftClocks.toByteArray())
+            encoder.writeBytes(rightClocks.toByteArray())
+            encoder.writeBytes(infos.toByteArray())
+            encoder.writeBytes(strings.toByteArray())
+            encoder.writeBytes(parentInfos.toByteArray())
+            encoder.writeBytes(typeRefs.toByteArray())
+            encoder.writeBytes(lengths.toByteArray())
+            encoder.writeRawBytes(restEncoder.toByteArray())
         }.toByteArray()
     }
 

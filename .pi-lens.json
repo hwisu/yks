@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/apmantza/pi-lens/master/docs/schema/pi-lens-config-v1.json",
+  "autofix": { "enabled": true },
+  "actionableWarnings": { "autoFix": { "enabled": false } },
+  "rules": {
+    "kotlin-style-deferred-to-ktlint": {
+      "disable": [
+        "kotlin-no-var",
+        "kotlin-no-lateinit",
+        "kotlin-no-unsafe-cast",
+        "kotlin-no-unnecessary-let",
+        "kotlin-no-nullable-boolean",
+        "kotlin-no-println"
+      ]
+    }
+  }
+}

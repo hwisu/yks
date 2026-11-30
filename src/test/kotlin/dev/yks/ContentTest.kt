@@ -170,10 +170,12 @@ internal class ContentTest {
         )
         assertEquals(
             ContentFormat("bold", true),
-            contentRefs[contentFormatRefNumber](decoder {
-                writeKey("bold")
-                writeJSON(true)
-            }),
+            contentRefs[contentFormatRefNumber](
+                decoder {
+                    writeKey("bold")
+                    writeJSON(true)
+                },
+            ),
         )
 
         val typeContent = contentRefs[contentTypeRefNumber](decoder { writeTypeRef(YTextRefID) }) as ContentType
@@ -200,19 +202,23 @@ internal class ContentTest {
 
         assertEquals(
             ContentAny(listOf("a", 2L, false)),
-            contentRefs[contentAnyRefNumber](decoder {
-                writeLen(3)
-                writeAny("a")
-                writeAny(2)
-                writeAny(false)
-            }),
+            contentRefs[contentAnyRefNumber](
+                decoder {
+                    writeLen(3)
+                    writeAny("a")
+                    writeAny(2)
+                    writeAny(false)
+                },
+            ),
         )
         assertEquals(
             ContentDoc("subdoc", mapOf("role" to "child")),
-            contentRefs[contentDocRefNumber](decoder {
-                writeString("subdoc")
-                writeAny(mapOf("role" to "child"))
-            }),
+            contentRefs[contentDocRefNumber](
+                decoder {
+                    writeString("subdoc")
+                    writeAny(mapOf("role" to "child"))
+                },
+            ),
         )
     }
 

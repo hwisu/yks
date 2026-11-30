@@ -92,8 +92,11 @@ internal object UpdateCodec {
     }
 
     fun writeLossless(encoder: BinaryEncoder, update: DocumentUpdate): BinaryEncoder =
-        if (update.canEncodeStandard(isV2 = false, preservePrivateMetadata = true)) writeV1(encoder, update)
-        else LegacyUpdateCodec.write(encoder, update)
+        if (update.canEncodeStandard(isV2 = false, preservePrivateMetadata = true)) {
+            writeV1(encoder, update)
+        } else {
+            LegacyUpdateCodec.write(encoder, update)
+        }
 
     private fun writeV1(encoder: BinaryEncoder, update: DocumentUpdate): BinaryEncoder {
         if (update.items.size == 1) {
@@ -158,8 +161,11 @@ internal object UpdateCodec {
         maxDeleteRanges: Int = MAX_DECODED_COLLECTION_SIZE,
     ): DocumentUpdate = decodeBoundary("Yjs update V1") {
         val budget = DecodedUpdateBudget(maxStructs, maxDeleteRanges)
-        if (bytes.hasLegacyMagic()) LegacyUpdateCodec.decode(bytes, maxStructs, maxDeleteRanges)
-        else decodeV1(BinaryDecoder(bytes), budget = budget)
+        if (bytes.hasLegacyMagic()) {
+            LegacyUpdateCodec.decode(bytes, maxStructs, maxDeleteRanges)
+        } else {
+            decodeV1(BinaryDecoder(bytes), budget = budget)
+        }
     }
 
     /** Decode only the genuine V1 envelope accepted by Yjs' `applyUpdate`. */
@@ -364,7 +370,11 @@ internal object UpdateCodec {
                         }
                         val parentSub = if (
                             origin == null && rightOrigin == null && (info and INFO_HAS_PARENT_SUB) != 0
-                        ) decoder.readString() else null
+                        ) {
+                            decoder.readString()
+                        } else {
+                            null
+                        }
                         val content = readWireContentV2(decoder, info and INFO_CONTENT_MASK, id)
                         structs.add(DecodedWireItem(id, origin, rightOrigin, parent, parentSub, content))
                         clock = checkedClockAdd(clock, content.length).requireWireSafe("struct end clock")
@@ -1132,7 +1142,7 @@ private fun DocumentUpdate.canEncodeStandard(
         (
             !preservePrivateMetadata ||
                 (hasStandardClockContinuitySemantics() && hasStandardContentMetadata())
-        )
+            )
 
 /**
  * Standard text-like content has no field for YKS' rendered/base text attributes. Rendered
@@ -1157,7 +1167,9 @@ private fun DocumentUpdate.hasStandardContentMetadata(): Boolean {
                 (item.content.kind !in setOf(RootKind.Text, RootKind.XmlText) && attributes.isNotEmpty()) ||
                 (item.deleted && attributes.isNotEmpty())
         }
-    ) return false
+    ) {
+        return false
+    }
 
     val orderingStore = StructStore()
     items.forEach { item -> check(orderingStore.add(item)) { "duplicate item while checking text metadata: ${item.id}" } }
@@ -1165,10 +1177,12 @@ private fun DocumentUpdate.hasStandardContentMetadata(): Boolean {
         .filter { item ->
             item.parentSub == null &&
                 item.content.kind in setOf(RootKind.Text, RootKind.XmlText) &&
-                (item.content is ItemContent.Text ||
-                    item.content is ItemContent.TextEmbed ||
-                    item.content is ItemContent.XmlType ||
-                    item.content is ItemContent.NativeTextFormat)
+                (
+                    item.content is ItemContent.Text ||
+                        item.content is ItemContent.TextEmbed ||
+                        item.content is ItemContent.XmlType ||
+                        item.content is ItemContent.NativeTextFormat
+                    )
         }
         .map { item -> item.parent }
         .toSet()
@@ -1186,7 +1200,8 @@ private fun DocumentUpdate.hasStandardContentMetadata(): Boolean {
                 }
                 is ItemContent.Text,
                 is ItemContent.TextEmbed,
-                is ItemContent.XmlType -> {
+                is ItemContent.XmlType,
+                -> {
                     val (attributes, _) = checkNotNull(metadata(content))
                     attributes == activeByKind[content.kind].orEmpty()
                 }
@@ -1252,7 +1267,9 @@ private fun DocumentUpdate.isSupportedStandardUpdate(isV2: Boolean): Boolean {
                 previousEnd = checkedClockAdd(item.id.clock, item.length)
                 overlapsPrevious
             }
-        ) return@all false
+        ) {
+            return@all false
+        }
         sorted.all { item ->
             item.content.isSupportedStandardContent(isV2) &&
                 item.hasCompatibleV1ParentKind(index, parentKinds) &&
@@ -1278,7 +1295,8 @@ private fun StoreItem.hasCompatibleKnownParentKind(parentKind: RootKind): Boolea
     is ItemContent.Value -> parentSub == null && parentKind == content.kind
     is ItemContent.Text,
     is ItemContent.TextEmbed,
-    is ItemContent.NativeTextFormat -> parentKind == content.kind
+    is ItemContent.NativeTextFormat,
+    -> parentKind == content.kind
     is ItemContent.XmlType -> parentKind == content.kind
     is ItemContent.Deleted -> true
     else -> false
@@ -1324,10 +1342,12 @@ private class StandardUpdateIndex(items: List<StoreItem>) {
             val textLikeKind = singleSequenceKind?.takeIf { kind ->
                 sequence.all { item ->
                     item.content.kind == kind &&
-                        (item.content is ItemContent.Text ||
-                            item.content is ItemContent.TextEmbed ||
-                            item.content is ItemContent.XmlType ||
-                            item.content is ItemContent.NativeTextFormat)
+                        (
+                            item.content is ItemContent.Text ||
+                                item.content is ItemContent.TextEmbed ||
+                                item.content is ItemContent.XmlType ||
+                                item.content is ItemContent.NativeTextFormat
+                            )
                 }
             }
             ParentProfile(
@@ -1456,7 +1476,8 @@ private fun StoreItem.hasCompatibleV1ParentKind(
             ?: (untypedRoot || profile?.singleSequenceKind == content.kind)
         is ItemContent.Text,
         is ItemContent.TextEmbed,
-        is ItemContent.NativeTextFormat -> nestedKind?.let { kind -> kind == content.kind }
+        is ItemContent.NativeTextFormat,
+        -> nestedKind?.let { kind -> kind == content.kind }
             ?: (untypedRoot || profile?.sequenceEmpty == true || profile?.textLikeKind == content.kind)
         is ItemContent.XmlType -> {
             val xmlSequenceKinds = setOf(
@@ -1469,12 +1490,14 @@ private fun StoreItem.hasCompatibleV1ParentKind(
                 RootKind.XmlText,
             )
             content.kind in xmlSequenceKinds &&
-                (nestedKind?.let { kind -> kind == content.kind }
-                    ?: (
-                        untypedRoot ||
-                            profile?.sequenceEmpty == true ||
-                            profile?.singleSequenceKind == content.kind
-                        ))
+                (
+                    nestedKind?.let { kind -> kind == content.kind }
+                        ?: (
+                            untypedRoot ||
+                                profile?.sequenceEmpty == true ||
+                                profile?.singleSequenceKind == content.kind
+                            )
+                    )
         }
         is ItemContent.Deleted -> true
         else -> false
@@ -1494,9 +1517,13 @@ private fun ItemContent.isSupportedStandardContent(isV2: Boolean): Boolean = whe
     is ItemContent.TextEmbed ->
         kind !in setOf(RootKind.Map, RootKind.XmlHook) &&
             baseAttributes.isEmpty() &&
-            if (value is YValue.SubdocRef) value.isSupportedAnyValue(topLevel = true)
-            else if (isV2) value.isSupportedAnyValue(topLevel = false)
-            else value.isSupportedJsonValue()
+            if (value is YValue.SubdocRef) {
+                value.isSupportedAnyValue(topLevel = true)
+            } else if (isV2) {
+                value.isSupportedAnyValue(topLevel = false)
+            } else {
+                value.isSupportedJsonValue()
+            }
     is ItemContent.TextFormat -> false
     is ItemContent.NativeTextFormat ->
         kind !in setOf(RootKind.Map, RootKind.XmlHook) &&
@@ -1520,7 +1547,8 @@ private fun YValue.isSupportedAnyValue(topLevel: Boolean): Boolean = when (this)
     YValue.Null,
     is YValue.Bool,
     is YValue.StringValue,
-    is YValue.BinaryValue -> true
+    is YValue.BinaryValue,
+    -> true
     is YValue.LongNumber -> value in -YJS_MAX_SAFE_INTEGER..YJS_MAX_SAFE_INTEGER
     is YValue.DoubleNumber -> true
     is YValue.BigIntNumber -> runCatching { value.longValueExact() }.isSuccess
@@ -1538,10 +1566,12 @@ private fun YValue.isSupportedJsonValue(): Boolean = when (this) {
     is YValue.BigIntNumber,
     is YValue.BinaryValue,
     is YValue.TypeRef,
-    is YValue.SubdocRef -> false
+    is YValue.SubdocRef,
+    -> false
     YValue.Null,
     is YValue.Bool,
-    is YValue.StringValue -> true
+    is YValue.StringValue,
+    -> true
     is YValue.LongNumber -> value in -YJS_MAX_SAFE_INTEGER..YJS_MAX_SAFE_INTEGER
     is YValue.DoubleNumber -> value.isFinite()
     is YValue.ListValue, is YValue.MapValue -> scalarValues().all(YValue::isSupportedJsonValue)
@@ -1619,14 +1649,29 @@ private sealed interface WireContent {
     val length: Long
 
     data class Deleted(override val length: Long) : WireContent
-    data class Json(val values: List<Any?>) : WireContent { override val length: Long get() = values.size.toLong() }
+    data class Json(val values: List<Any?>) : WireContent {
+        override val length: Long get() = values.size.toLong()
+    }
+
     @Suppress("ArrayInDataClass") // Never compared; equality is not part of the wire model.
-    data class Binary(val value: ByteArray) : WireContent { override val length: Long = 1 }
-    data class StringContent(val value: String) : WireContent { override val length: Long get() = value.length.toLong() }
-    data class Embed(val value: Any?) : WireContent { override val length: Long = 1 }
-    data class Format(val key: String, val value: Any?) : WireContent { override val length: Long = 1 }
-    data class Type(val kind: RootKind, val name: String, val nodeName: String) : WireContent { override val length: Long = 1 }
-    data class AnyContent(val values: List<Any?>) : WireContent { override val length: Long get() = values.size.toLong() }
+    data class Binary(val value: ByteArray) : WireContent {
+        override val length: Long = 1
+    }
+    data class StringContent(val value: String) : WireContent {
+        override val length: Long get() = value.length.toLong()
+    }
+    data class Embed(val value: Any?) : WireContent {
+        override val length: Long = 1
+    }
+    data class Format(val key: String, val value: Any?) : WireContent {
+        override val length: Long = 1
+    }
+    data class Type(val kind: RootKind, val name: String, val nodeName: String) : WireContent {
+        override val length: Long = 1
+    }
+    data class AnyContent(val values: List<Any?>) : WireContent {
+        override val length: Long get() = values.size.toLong()
+    }
     data class Doc(val guid: String, val options: Any?, val instanceId: String) : WireContent {
         override val length: Long = 1
     }
@@ -1761,24 +1806,34 @@ private class WireUpdateObfuscator(
         val content = when (val value = item.content) {
             is WireContent.Deleted -> value
             is WireContent.Type -> if (options.yxml) {
-                value.copy(nodeName = nodeNameCache.getOrPut(value.nodeName) {
-                    (if (value.kind == RootKind.XmlHook) "hook-" else "node-") + token
-                })
-            } else value
+                value.copy(
+                    nodeName = nodeNameCache.getOrPut(value.nodeName) {
+                        (if (value.kind == RootKind.XmlHook) "hook-" else "node-") + token
+                    },
+                )
+            } else {
+                value
+            }
             is WireContent.AnyContent -> value.copy(values = List(value.values.size) { token.toLong() })
             is WireContent.Binary -> value.copy(value = byteArrayOf(token.toByte()))
             is WireContent.Doc -> if (options.subdocs) {
                 value.copy(guid = token.toString(), options = emptyMap<String, Any?>())
-            } else value
+            } else {
+                value
+            }
             is WireContent.Embed -> value.copy(value = emptyMap<String, Any?>())
             is WireContent.Format -> if (options.formatting) {
                 value.copy(
                     key = formattingKeyCache.getOrPut(value.key) { token.toString() },
-                    value = if (value.value == null) null else {
+                    value = if (value.value == null) {
+                        null
+                    } else {
                         formattingValueCache.getOrPut(value.value) { mapOf("i" to token.toLong()) }
                     },
                 )
-            } else value
+            } else {
+                value
+            }
             is WireContent.Json -> value.copy(values = List(value.values.size) { token.toLong() })
             is WireContent.StringContent -> value.copy(
                 value = (token % 10).toString().repeat(value.value.length),
@@ -2036,7 +2091,8 @@ private fun List<DecodedWireItem>.toStoreItems(): List<StoreItem> {
             parentSubPath.add(current)
             when (val reference = current.parent) {
                 is ParentReference.Root,
-                is ParentReference.Nested -> {
+                is ParentReference.Nested,
+                -> {
                     result = current.parentSub
                     break
                 }
@@ -2101,12 +2157,12 @@ private fun List<DecodedWireItem>.toStoreItems(): List<StoreItem> {
                 }
                     ?: candidate.content.definitiveSequenceKindOrNull()
                     ?: if (parentSub != null) {
-                    ownerKind?.takeIf { it == RootKind.XmlHook } ?: RootKind.Map
-                } else {
-                    ownerKind?.takeIf { it == RootKind.XmlText }
-                    ?: ownerKind
-                    ?: candidate.content.inferRootKind(parentSub)
-                }
+                        ownerKind?.takeIf { it == RootKind.XmlHook } ?: RootKind.Map
+                    } else {
+                        ownerKind?.takeIf { it == RootKind.XmlText }
+                            ?: ownerKind
+                            ?: candidate.content.inferRootKind(parentSub)
+                    }
             }
         }
         return checkNotNull(item.resolvedKind) { "failed to resolve Yjs kind for ${item.id}" }
@@ -2270,8 +2326,9 @@ private fun List<DecodedWireItem>.toDenseStoreItems(firstClock: Long): List<Stor
         val item = this[index]
         if (item.isGc || item.content is WireContent.Deleted || item.content.length != 1L) return null
         val inheritedIndex = when (val reference = item.parent) {
-            is ParentReference.Inherit -> anchorIndex(reference.id)?.takeIf { anchor -> anchor < index }
-                ?: return null
+            is ParentReference.Inherit ->
+                anchorIndex(reference.id)?.takeIf { anchor -> anchor < index }
+                    ?: return null
             else -> null
         }
         val parent = when (val reference = item.parent) {
@@ -2284,7 +2341,8 @@ private fun List<DecodedWireItem>.toDenseStoreItems(firstClock: Long): List<Stor
         }
         val parentSub = when (item.parent) {
             is ParentReference.Root,
-            is ParentReference.Nested -> item.parentSub
+            is ParentReference.Nested,
+            -> item.parentSub
             is ParentReference.Inherit -> parentSubs[checkNotNull(inheritedIndex)]
         }
         val ownerKind = when (val reference = item.parent) {
@@ -2308,10 +2366,10 @@ private fun List<DecodedWireItem>.toDenseStoreItems(firstClock: Long): List<Stor
             }
                 ?: item.content.definitiveSequenceKindOrNull()
                 ?: if (parentSub != null) {
-                ownerKind?.takeIf { it == RootKind.XmlHook } ?: RootKind.Map
-            } else {
-                ownerKind ?: item.content.inferRootKind(parentSub)
-            }
+                    ownerKind?.takeIf { it == RootKind.XmlHook } ?: RootKind.Map
+                } else {
+                    ownerKind ?: item.content.inferRootKind(parentSub)
+                }
         }
         val content = item.content.toSingleItemContentOrNull(kind) ?: return null
         parents[index] = parent
@@ -2338,13 +2396,16 @@ private fun List<DecodedWireItem>.toDenseStoreItems(firstClock: Long): List<Stor
 private fun WireContent.definitiveSequenceKindOrNull(): RootKind? = when (this) {
     is WireContent.StringContent,
     is WireContent.Embed,
-    is WireContent.Format -> RootKind.Text
+    is WireContent.Format,
+    -> RootKind.Text
     is WireContent.Json,
     is WireContent.Binary,
-    is WireContent.AnyContent -> RootKind.Array
+    is WireContent.AnyContent,
+    -> RootKind.Array
     is WireContent.Deleted,
     is WireContent.Doc,
-    is WireContent.Type -> null
+    is WireContent.Type,
+    -> null
 }
 
 private fun WireContent.inferRootKind(parentSub: String?): RootKind = when {
@@ -2370,7 +2431,8 @@ private fun WireContent.toSingleItemContentOrNull(kind: RootKind): ItemContent? 
             RootKind.Text,
             RootKind.XmlText,
             RootKind.XmlFragment,
-            RootKind.XmlElement -> ItemContent.ArrayValues(packedValues, kind)
+            RootKind.XmlElement,
+            -> ItemContent.ArrayValues(packedValues, kind)
             RootKind.Map -> ItemContent.MapEntries(packedValues)
             RootKind.XmlHook -> ItemContent.MapEntries(packedValues)
         }
@@ -2384,7 +2446,8 @@ private fun WireContent.toSingleItemContentOrNull(kind: RootKind): ItemContent? 
             RootKind.Text,
             RootKind.XmlText,
             RootKind.XmlFragment,
-            RootKind.XmlElement -> ItemContent.ArrayValues(packedValues, kind)
+            RootKind.XmlElement,
+            -> ItemContent.ArrayValues(packedValues, kind)
             RootKind.Map -> ItemContent.MapEntries(packedValues)
             RootKind.XmlHook -> ItemContent.MapEntries(packedValues)
         }
@@ -2423,11 +2486,14 @@ private fun Any?.toSequenceContent(kind: RootKind): ItemContent {
     val value = YValue.from(this)
     return when (kind) {
         RootKind.Map,
-        RootKind.XmlHook -> ItemContent.MapEntry(value)
+        RootKind.XmlHook,
+        -> ItemContent.MapEntry(value)
         RootKind.Text,
-        RootKind.XmlText -> ItemContent.TextEmbed(value, kind = kind)
+        RootKind.XmlText,
+        -> ItemContent.TextEmbed(value, kind = kind)
         RootKind.XmlFragment,
-        RootKind.XmlElement -> ItemContent.Value(value, kind)
+        RootKind.XmlElement,
+        -> ItemContent.Value(value, kind)
         RootKind.Array -> ItemContent.Value(value)
     }
 }

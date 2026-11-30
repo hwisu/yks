@@ -1,9 +1,9 @@
 package dev.yks
 
+import org.junit.jupiter.api.Tag
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.jupiter.api.Tag
 
 @Tag("yjs-interop")
 internal class YjsOracleVersionTest {

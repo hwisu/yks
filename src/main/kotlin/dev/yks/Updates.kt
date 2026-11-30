@@ -469,24 +469,32 @@ public fun encodeUpdateMessageFromTransactionLossless(transaction: YTransactionE
     if (transaction.insertSet.isEmpty() && transaction.deleteSet.isEmpty) null else transaction.update.copyOf()
 
 public fun encodeUpdateMessageFromTransactionV2(transaction: YTransactionEvent): ByteArray? =
-    if (transaction.insertSet.isEmpty() && transaction.deleteSet.isEmpty) null else UpdateCodec.encodeV2(
-        DocumentUpdate(
-            transaction.addedItems.map { it.copy() },
-            transaction.deleteSet.copy(),
-            transaction.doc.store.parentItemIds(),
-            transaction.doc.store.parentKinds(),
-        ),
-    )
+    if (transaction.insertSet.isEmpty() && transaction.deleteSet.isEmpty) {
+        null
+    } else {
+        UpdateCodec.encodeV2(
+            DocumentUpdate(
+                transaction.addedItems.map { it.copy() },
+                transaction.deleteSet.copy(),
+                transaction.doc.store.parentItemIds(),
+                transaction.doc.store.parentKinds(),
+            ),
+        )
+    }
 
 public fun encodeUpdateMessageFromTransactionV2Lossless(transaction: YTransactionEvent): ByteArray? =
-    if (transaction.insertSet.isEmpty() && transaction.deleteSet.isEmpty) null else UpdateCodec.encodeV2Lossless(
-        DocumentUpdate(
-            transaction.addedItems.map { it.copy() },
-            transaction.deleteSet.copy(),
-            transaction.doc.store.parentItemIds(),
-            transaction.doc.store.parentKinds(),
-        ),
-    )
+    if (transaction.insertSet.isEmpty() && transaction.deleteSet.isEmpty) {
+        null
+    } else {
+        UpdateCodec.encodeV2Lossless(
+            DocumentUpdate(
+                transaction.addedItems.map { it.copy() },
+                transaction.deleteSet.copy(),
+                transaction.doc.store.parentItemIds(),
+                transaction.doc.store.parentKinds(),
+            ),
+        )
+    }
 
 public data class DecodedUpdateStruct(
     val id: Id,
@@ -773,7 +781,6 @@ public fun obfuscateUpdateV2(update: ByteArray, options: ObfuscatorOptions = Obf
     return UpdateCodec.obfuscateStandardV2(update, options)
 }
 
-
 public fun obfuscateUpdateV2Lossless(update: ByteArray, options: ObfuscatorOptions = ObfuscatorOptions()): ByteArray =
     UpdateCodec.decodeV2(update).let { decoded ->
         val obfuscator = UpdateObfuscator(options)
@@ -1020,8 +1027,11 @@ public fun intersectUpdateWithContentIdsV2Lossless(update: ByteArray, contentIds
     UpdateCodec.decodeV2(update).let { decoded ->
         val filteredItems = decoded.items.intersectClockRanges(contentIds.inserts)
         val filteredDeletes = intersectSets(decoded.deleteSet.toIdSet(), contentIds.deletes).toDeleteSet()
-        if (filteredItems == decoded.items && filteredDeletes.structurallyEquals(decoded.deleteSet)) update
-        else UpdateCodec.encodeV2Lossless(DocumentUpdate(filteredItems, filteredDeletes))
+        if (filteredItems == decoded.items && filteredDeletes.structurallyEquals(decoded.deleteSet)) {
+            update
+        } else {
+            UpdateCodec.encodeV2Lossless(DocumentUpdate(filteredItems, filteredDeletes))
+        }
     }
 
 private fun List<StoreItem>.intersectClockRanges(
@@ -1032,8 +1042,11 @@ private fun List<StoreItem>.intersectClockRanges(
         .filter { range -> range.exists && range.len > 0 }
         .map { range ->
             item.sliceClocks(range.clock, checkedClockAdd(range.clock, range.len, "intersected item end")).let { selected ->
-                if (requiresClockContinuity == null) selected
-                else selected.copy(requiresClockContinuity = requiresClockContinuity)
+                if (requiresClockContinuity == null) {
+                    selected
+                } else {
+                    selected.copy(requiresClockContinuity = requiresClockContinuity)
+                }
             }
         }
 }
@@ -1455,9 +1468,11 @@ private fun List<StoreItem>.resolveSyntheticParentsFromUnion(): List<StoreItem> 
 private fun ItemContent.withResolvedParentKind(kind: RootKind): ItemContent = when (this) {
     is ItemContent.Value -> when (kind) {
         RootKind.Map,
-        RootKind.XmlHook -> ItemContent.MapEntry(value)
+        RootKind.XmlHook,
+        -> ItemContent.MapEntry(value)
         RootKind.Text,
-        RootKind.XmlText -> if (value is YValue.SubdocRef) ItemContent.TextEmbed(value, kind = kind) else copy(kind = kind)
+        RootKind.XmlText,
+        -> if (value is YValue.SubdocRef) ItemContent.TextEmbed(value, kind = kind) else copy(kind = kind)
         else -> copy(kind = kind)
     }
     is ItemContent.ArrayValues -> {
@@ -1588,14 +1603,16 @@ private fun AbstractContent.toItemContents(kind: RootKind, original: ItemContent
         is ContentDeleted -> toDeletedItemContents(kind)
         else -> when (kind) {
             RootKind.Text,
-            RootKind.XmlText -> toTextItemContents(
+            RootKind.XmlText,
+            -> toTextItemContents(
                 kind,
                 original.textAttributesOrEmpty(),
                 original.baseTextAttributesOrEmpty(),
             )
             RootKind.Array -> toArrayItemContents()
             RootKind.Map,
-            RootKind.XmlHook -> if (this is ContentType) {
+            RootKind.XmlHook,
+            -> if (this is ContentType) {
                 listOf(toContentTypeItem(kind))
             } else {
                 listOf(ItemContent.MapEntry(toSingleYValue()))
@@ -1632,7 +1649,8 @@ private fun AbstractContent.toTextItemContents(
 
 private fun AbstractContent.toArrayItemContents(): List<ItemContent> = when (this) {
     is ContentAny,
-    is ContentJSON -> getContent().map { value -> ItemContent.Value(YValue.from(value)) }
+    is ContentJSON,
+    -> getContent().map { value -> ItemContent.Value(YValue.from(value)) }
     is ContentType -> listOf(toContentTypeItem(RootKind.Array))
     else -> listOf(ItemContent.Value(toSingleYValue()))
 }
@@ -1651,7 +1669,8 @@ private fun ContentType.toContentTypeItem(
 
 private fun AbstractContent.toSingleYValue(): YValue = when (this) {
     is ContentAny,
-    is ContentJSON -> {
+    is ContentJSON,
+    -> {
         val values = getContent()
         require(values.size == 1) { "array/map update content must contain exactly one value" }
         YValue.from(values.single())

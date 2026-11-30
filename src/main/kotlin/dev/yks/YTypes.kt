@@ -10,12 +10,26 @@ public enum class RootKind {
     XmlText,
 }
 
+// Public names mirror the Yjs exports; renaming them would break callers.
+@Suppress("ktlint:standard:property-naming")
 public const val YArrayRefID: Int = 0
+
+@Suppress("ktlint:standard:property-naming")
 public const val YMapRefID: Int = 1
+
+@Suppress("ktlint:standard:property-naming")
 public const val YTextRefID: Int = 2
+
+@Suppress("ktlint:standard:property-naming")
 public const val YXmlElementRefID: Int = 3
+
+@Suppress("ktlint:standard:property-naming")
 public const val YXmlFragmentRefID: Int = 4
+
+@Suppress("ktlint:standard:property-naming")
 public const val YXmlHookRefID: Int = 5
+
+@Suppress("ktlint:standard:property-naming")
 public const val YXmlTextRefID: Int = 6
 
 @Suppress("ObjectPropertyName") // Mirrors the Yjs export name.
@@ -283,6 +297,7 @@ public sealed class AbstractYType(
     private var deepEventListObservers: MutableList<(List<YEvent>, YTransactionEvent?) -> Unit>? = null
     private var eventListeners: MutableMap<String, MutableList<(YTypeEvent) -> Unit>>? = null
     private var deltaCache: YDeepDelta? = null
+
     /** Lazily owned by the opt-in @y/y 14 adapter without coupling the stable API to RC types. */
     internal var experimentalV14State: Any? = null
     private var rendererChangeSubscription: Subscription? = null
@@ -304,7 +319,7 @@ public sealed class AbstractYType(
         (
             transactionObservers
                 ?: mutableListOf<(YEvent, YTransactionEvent?) -> Unit>().also { transactionObservers = it }
-        ).add(listener)
+            ).add(listener)
         doc.refreshTypeSnapshotInterest(this)
         return Subscription {
             transactionObservers?.remove(listener)
@@ -325,7 +340,7 @@ public sealed class AbstractYType(
         (
             deepTransactionObservers
                 ?: mutableListOf<(YEvent, YTransactionEvent?) -> Unit>().also { deepTransactionObservers = it }
-        ).add(listener)
+            ).add(listener)
         doc.refreshTypeSnapshotInterest(this)
         return Subscription {
             deepTransactionObservers?.remove(listener)
@@ -344,7 +359,7 @@ public sealed class AbstractYType(
             deepEventListObservers
                 ?: mutableListOf<(List<YEvent>, YTransactionEvent?) -> Unit>()
                     .also { deepEventListObservers = it }
-        ).add(listener)
+            ).add(listener)
         doc.refreshTypeSnapshotInterest(this)
         return Subscription {
             deepEventListObservers?.remove(listener)
@@ -493,8 +508,7 @@ public sealed class AbstractYType(
         callAllYksCallbacks(eventListeners?.get(event.name).orEmpty().toList()) { listener -> listener(event) }
     }
 
-    private fun MutableMap<String, MutableList<(YTypeEvent) -> Unit>>?.getOrCreateMap():
-        MutableMap<String, MutableList<(YTypeEvent) -> Unit>> =
+    private fun MutableMap<String, MutableList<(YTypeEvent) -> Unit>>?.getOrCreateMap(): MutableMap<String, MutableList<(YTypeEvent) -> Unit>> =
         this ?: linkedMapOf<String, MutableList<(YTypeEvent) -> Unit>>().also { eventListeners = it }
 
     public fun getPathTo(child: AbstractYType, renderer: AbstractRenderer = baseRenderer): List<Any> {
@@ -1749,7 +1763,7 @@ public open class YText internal constructor(
             ::snapshotBoundaries,
         ) { source, startClock, endClock ->
             val item = source.clockRangeView(startClock, endClock)
-            if (item.content.kind != kind || !item.isVisibleAt(snapshot) && !item.isVisibleAt(prevSnapshot)) {
+            if (item.content.kind != kind || (!item.isVisibleAt(snapshot) && !item.isVisibleAt(prevSnapshot))) {
                 return@forEachRangeWithClocks true
             }
             when (val content = item.content) {
@@ -1813,7 +1827,8 @@ public open class YText internal constructor(
                 is ItemContent.MapEntry,
                 is ItemContent.MapEntries,
                 is ItemContent.XmlNode,
-                is ItemContent.Deleted -> {
+                is ItemContent.Deleted,
+                -> {
                     flush()
                     resetYChange()
                 }
@@ -2007,7 +2022,7 @@ public open class YText internal constructor(
             val marker = if (right.deleted) null else right.nativeTextFormat()
             if (
                 remaining <= 0L &&
-                (negatedAttributes.isEmpty() || !right.deleted && marker == null)
+                (negatedAttributes.isEmpty() || (!right.deleted && marker == null))
             ) {
                 break
             }
@@ -2047,11 +2062,11 @@ public open class YText internal constructor(
         // Without a live format marker the walk below only counts visible units, so the indexed
         // sequence can jump straight to the stopping position instead of stepping struct by struct.
         if (!doc.hasVisibleNativeTextFormat(name)) {
-            val seeked = doc.sequenceCursorAtVisiblePrefix(name, kind, index.toLong())
-            require(seeked != null) { "text format index is out of bounds" }
+            val positioned = doc.sequenceCursorAtVisiblePrefix(name, kind, index.toLong())
+            require(positioned != null) { "text format index is out of bounds" }
             return NativeTextCursor(
-                left = seeked.previous,
-                sequence = seeked,
+                left = positioned.previous,
+                sequence = positioned,
                 currentAttributes = linkedMapOf(),
             )
         }

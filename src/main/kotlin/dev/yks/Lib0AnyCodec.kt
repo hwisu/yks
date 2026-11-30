@@ -45,7 +45,8 @@ internal fun writeLib0Any(encoder: BinaryEncoder, value: Any?) {
 private fun writeScalarLib0Any(encoder: BinaryEncoder, value: Any?) {
     when (value) {
         Lib0Undefined,
-        YValue.Undefined -> encoder.writeByte(LIB0_UNDEFINED)
+        YValue.Undefined,
+        -> encoder.writeByte(LIB0_UNDEFINED)
         null -> encoder.writeByte(LIB0_NULL)
         is Boolean -> encoder.writeByte(if (value) LIB0_TRUE else LIB0_FALSE)
         is Byte,
@@ -53,7 +54,8 @@ private fun writeScalarLib0Any(encoder: BinaryEncoder, value: Any?) {
         is Int,
         is Long,
         is Float,
-        is Double -> writeLib0Number(encoder, value as Number)
+        is Double,
+        -> writeLib0Number(encoder, value as Number)
         is java.math.BigInteger -> {
             encoder.writeByte(LIB0_BIGINT)
             encoder.writeInt64(value.longValueExact())

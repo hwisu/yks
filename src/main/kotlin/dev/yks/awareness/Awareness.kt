@@ -19,6 +19,7 @@ import java.util.concurrent.TimeUnit
 public const val AWARENESS_OUTDATED_TIMEOUT_MILLIS: Long = 30_000L
 
 /** Source-compatible name used by `y-protocols/awareness`. */
+@Suppress("ktlint:standard:property-naming")
 public const val outdatedTimeout: Long = AWARENESS_OUTDATED_TIMEOUT_MILLIS
 
 private const val AWARENESS_HEARTBEAT_MILLIS: Long = AWARENESS_OUTDATED_TIMEOUT_MILLIS / 2
@@ -262,7 +263,9 @@ public class Awareness(
             val meta = metaByClient[clientId]
             if (state != null && meta != null && now - meta.lastUpdatedMillis >= options.heartbeatMillis) {
                 setLocalStateWhileOpen(state, AwarenessOrigin.Local)
-            } else null
+            } else {
+                null
+            }
         }
         heartbeat?.let(::emit)
         val timeouts = synchronized(lock) {
@@ -457,10 +460,12 @@ private fun encodeAwarenessState(state: AwarenessState?): String =
 private fun decodeAwarenessState(encoded: String): AwarenessState? {
     val decoded = parseJsonLiteral(encoded) ?: return null
     check(decoded is Map<*, *>) { "awareness state must be a JSON object or null" }
-    return AwarenessState(decoded.entries.associate { (key, value) ->
-        check(key is String) { "awareness state keys must be strings" }
-        key to YValue.from(value)
-    })
+    return AwarenessState(
+        decoded.entries.associate { (key, value) ->
+            check(key is String) { "awareness state keys must be strings" }
+            key to YValue.from(value)
+        },
+    )
 }
 
 private fun copyJsonValue(value: YValue, path: String): YValue = when (value) {
@@ -476,20 +481,27 @@ private fun copyJsonValue(value: YValue, path: String): YValue = when (value) {
     }
     is YValue.StringValue -> value
     is YValue.ListValue -> YValue.ListValue(
-        Collections.unmodifiableList(value.value.mapIndexed { index, nested ->
-            copyJsonValue(nested, "$path[$index]")
-        }),
+        Collections.unmodifiableList(
+            value.value.mapIndexed { index, nested ->
+                copyJsonValue(nested, "$path[$index]")
+            },
+        ),
     )
     is YValue.MapValue -> YValue.MapValue(
-        Collections.unmodifiableMap(LinkedHashMap(value.value.mapValues { (key, nested) ->
-            copyJsonValue(nested, "$path.$key")
-        })),
+        Collections.unmodifiableMap(
+            LinkedHashMap(
+                value.value.mapValues { (key, nested) ->
+                    copyJsonValue(nested, "$path.$key")
+                },
+            ),
+        ),
     )
     YValue.Undefined,
     is YValue.BigIntNumber,
     is YValue.BinaryValue,
     is YValue.SubdocRef,
-    is YValue.TypeRef -> throw IllegalArgumentException("awareness field '$path' is not JSON-compatible")
+    is YValue.TypeRef,
+    -> throw IllegalArgumentException("awareness field '$path' is not JSON-compatible")
 }
 
 private fun requireSafeClientId(clientId: Long) {

@@ -2,8 +2,8 @@
 
 package dev.yks.experimental.v14
 
-import dev.yks.AbstractYType
 import dev.yks.AbstractRenderer
+import dev.yks.AbstractYType
 import dev.yks.ItemContent
 import dev.yks.RootKind
 import dev.yks.SequenceCursor
@@ -25,10 +25,10 @@ import dev.yks.YXmlFragment
 import dev.yks.YXmlHook
 import dev.yks.attributionJsonSchema
 import dev.yks.baseRenderer
+import dev.yks.recordRendererAttributedDeletes
 import dev.yks.renderUnifiedAttributes
 import dev.yks.renderUnifiedSequenceContent
 import dev.yks.renderedSequenceIndexToVisibleIndex
-import dev.yks.recordRendererAttributedDeletes
 import dev.yks.rendererContentLength
 import dev.yks.toItemStruct
 import dev.yks.toNonNegativeInt
@@ -338,8 +338,10 @@ public class Delta internal constructor(
             marks == other.marks && deletedMarkIds == other.deletedMarkIds
 
     override fun hashCode(): Int =
-        31 * (31 * (31 * (31 * name.hashCode() + attributes.hashCode()) + children.hashCode()) +
-            marks.hashCode()) + deletedMarkIds.hashCode()
+        31 * (
+            31 * (31 * (31 * name.hashCode() + attributes.hashCode()) + children.hashCode()) +
+                marks.hashCode()
+            ) + deletedMarkIds.hashCode()
 
     override fun toString(): String =
         "Delta(name=$name, attributes=$attributes, children=$children, marks=$marks, deletedMarkIds=$deletedMarkIds)"
@@ -771,7 +773,8 @@ public class Type(public val delegate: AbstractYType) {
             is YArray,
             is YText,
             is YXmlElementType,
-            is YXmlFragment -> appendUnifiedSequenceDelta(builder, type, renderer)
+            is YXmlFragment,
+            -> appendUnifiedSequenceDelta(builder, type, renderer)
             else -> error("unsupported shared type: ${type::class.qualifiedName}")
         }
         return builder.done()
@@ -1205,10 +1208,11 @@ private fun resolveInstructionAttribution(
     used: Map<String, YValue?>?,
     change: AttributionChange,
 ): AttributionChange = when (change) {
-    AttributionChange.Unchanged -> used
-        ?.takeIf(Map<String, YValue?>::isNotEmpty)
-        ?.let(AttributionChange::Patch)
-        ?: AttributionChange.Unchanged
+    AttributionChange.Unchanged ->
+        used
+            ?.takeIf(Map<String, YValue?>::isNotEmpty)
+            ?.let(AttributionChange::Patch)
+            ?: AttributionChange.Unchanged
     AttributionChange.Clear -> AttributionChange.Clear
     is AttributionChange.Patch -> mergeAttribution(used, change.values, resolve = false)
         .takeIf(Map<String, YValue?>::isNotEmpty)
@@ -1241,10 +1245,12 @@ private fun deltaValueFromAny(value: Any?): DeltaValue = when (value) {
     is YDoc -> DeltaValue.Subdocument(value)
     is List<*> -> DeltaValue.ListData(value.map(::deltaValueFromAny))
     is Array<*> -> DeltaValue.ListData(value.map(::deltaValueFromAny))
-    is Map<*, *> -> DeltaValue.MapData(value.entries.associate { (key, nested) ->
-        require(key is String) { "delta map keys must be strings" }
-        key to deltaValueFromAny(nested)
-    }.toSortedMap())
+    is Map<*, *> -> DeltaValue.MapData(
+        value.entries.associate { (key, nested) ->
+            require(key is String) { "delta map keys must be strings" }
+            key to deltaValueFromAny(nested)
+        }.toSortedMap(),
+    )
     else -> DeltaValue.Data(YValue.from(value))
 }
 
@@ -1262,10 +1268,12 @@ private fun deltaValueFromRenderedAny(value: Any?, renderer: AbstractRenderer): 
     is YDoc -> DeltaValue.Subdocument(value)
     is List<*> -> DeltaValue.ListData(value.map { nested -> deltaValueFromRenderedAny(nested, renderer) })
     is Array<*> -> DeltaValue.ListData(value.map { nested -> deltaValueFromRenderedAny(nested, renderer) })
-    is Map<*, *> -> DeltaValue.MapData(value.entries.associate { (key, nested) ->
-        require(key is String) { "delta map keys must be strings" }
-        key to deltaValueFromRenderedAny(nested, renderer)
-    }.toSortedMap())
+    is Map<*, *> -> DeltaValue.MapData(
+        value.entries.associate { (key, nested) ->
+            require(key is String) { "delta map keys must be strings" }
+            key to deltaValueFromRenderedAny(nested, renderer)
+        }.toSortedMap(),
+    )
     else -> DeltaValue.Data(YValue.from(value))
 }
 
@@ -1356,12 +1364,12 @@ private fun insertUnifiedValues(target: AbstractYType, index: Int, values: List<
                                 stored as YValue.TypeRef,
                                 (if (value is DeltaValue.SharedType) value.value else (value as DeltaValue.SharedTypeState).value)
                                     .let { shared ->
-                                    when (shared) {
-                                        is YXmlElementType -> shared.nodeName
-                                        is YXmlHook -> shared.hookName
-                                        else -> ""
-                                    }
-                                },
+                                        when (shared) {
+                                            is YXmlElementType -> shared.nodeName
+                                            is YXmlHook -> shared.hookName
+                                            else -> ""
+                                        }
+                                    },
                                 target.kind,
                             ),
                         )
@@ -1477,7 +1485,8 @@ private fun validateDelta(
         when (op) {
             is AttributeOp.Set -> Unit
             AttributeOp.Delete,
-            is AttributeOp.DeleteAttributed -> Unit
+            is AttributeOp.DeleteAttributed,
+            -> Unit
             is AttributeOp.Modify -> {
                 val child = renderUnifiedAttributes(target, renderer)[key]?.value as? AbstractYType
                     ?: error("modifyAttr '$key' must address a shared-type attribute")
@@ -1535,7 +1544,8 @@ private fun preflightDeltaValues(target: AbstractYType, delta: Delta) {
                 when (op) {
                     is AttributeOp.Set -> add(op.value.toAny())
                     AttributeOp.Delete,
-                    is AttributeOp.DeleteAttributed -> Unit
+                    is AttributeOp.DeleteAttributed,
+                    -> Unit
                     is AttributeOp.Modify -> collect(op.delta)
                 }
             }
@@ -1545,7 +1555,8 @@ private fun preflightDeltaValues(target: AbstractYType, delta: Delta) {
                     is ChildOp.Modify -> collect(op.delta)
                     is ChildOp.Delete,
                     is ChildOp.InsertText,
-                    is ChildOp.Retain -> Unit
+                    is ChildOp.Retain,
+                    -> Unit
                 }
             }
         }
@@ -1706,7 +1717,8 @@ private fun applyAttributes(
         when (op) {
             is AttributeOp.Set -> setRawAttr(target, key, op.value.toAny())
             AttributeOp.Delete,
-            is AttributeOp.DeleteAttributed -> deleteRawAttr(target, key)
+            is AttributeOp.DeleteAttributed,
+            -> deleteRawAttr(target, key)
             is AttributeOp.Modify -> {
                 val child = renderUnifiedAttributes(target, renderer)[key]?.value as AbstractYType
                 val childFix = Type(child).applyDeltaWithCorrection(op.delta, origin, renderer)
@@ -1934,7 +1946,7 @@ private fun formatUnifiedRange(
         while (true) {
             val right = cursor.right ?: break
             val marker = if (right.deleted) null else right.unifiedFormat(target)
-            if (remaining <= 0L && (negated.isEmpty() || !right.deleted && marker == null)) break
+            if (remaining <= 0L && (negated.isEmpty() || (!right.deleted && marker == null))) break
             if (!right.deleted) {
                 if (marker != null) {
                     if (attributes.containsKey(marker.key)) {
@@ -2214,7 +2226,8 @@ private fun Delta.settledSlots(): List<SettledDeltaSlot> = buildList {
             }
             is ChildOp.Delete,
             is ChildOp.Modify,
-            is ChildOp.Retain -> error("inverse base must be a settled insert-only delta")
+            is ChildOp.Retain,
+            -> error("inverse base must be a settled insert-only delta")
         }
     }
 }

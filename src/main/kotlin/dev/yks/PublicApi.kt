@@ -128,7 +128,8 @@ public fun typeListToArraySnapshot(parent: AbstractYType, snapshot: Snapshot): L
     }
     is YXmlFragment -> parent.doc.xmlFragmentArrayAtSnapshot(parent, snapshot)
     is YXmlHook,
-    is YMap -> error("map-backed shared types do not have list content")
+    is YMap,
+    -> error("map-backed shared types do not have list content")
 }
 
 public fun typeArrayToArraySnapshot(parent: YArray, snapshot: Snapshot): List<Any?> =
@@ -339,6 +340,6 @@ private fun Any?.logAny(): String = when (this) {
         "${key.logAny()}=${value.logAny()}"
     }
     is List<*> -> joinToString(prefix = "[", postfix = "]") { value -> value.logAny() }
-    is ByteArray -> "ByteArray(${size})"
+    is ByteArray -> "ByteArray($size)"
     else -> toString()
 }

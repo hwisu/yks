@@ -2,12 +2,12 @@ package dev.yks.awareness
 
 import dev.yks.YDoc
 import dev.yks.YValue
+import org.junit.jupiter.api.Tag
 import java.nio.file.Files
 import java.util.Base64
 import kotlin.io.path.writeBytes
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.jupiter.api.Tag
 
 @Tag("yjs-interop")
 internal class AwarenessInteropTest {

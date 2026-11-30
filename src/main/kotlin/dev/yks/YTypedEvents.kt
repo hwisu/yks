@@ -244,11 +244,14 @@ public val YEvent.changes: YEventChanges<Any>
     get() = when (target.kind) {
         RootKind.Array,
         RootKind.XmlFragment,
-        RootKind.XmlElement -> toTypedChanges(arrayDelta)
+        RootKind.XmlElement,
+        -> toTypedChanges(arrayDelta)
         RootKind.Map,
-        RootKind.XmlHook -> toTypedChanges(emptyList<YArrayDeltaOp>())
+        RootKind.XmlHook,
+        -> toTypedChanges(emptyList<YArrayDeltaOp>())
         RootKind.Text,
-        RootKind.XmlText -> toTypedChanges(textDelta, includeSequenceItems = false)
+        RootKind.XmlText,
+        -> toTypedChanges(textDelta, includeSequenceItems = false)
     }
 
 public class YArrayEvent internal constructor(event: YEvent) : YTypedEvent<YArray>(event) {
@@ -284,6 +287,7 @@ public class YTextEvent internal constructor(event: YEvent) : YTypedEvent<YText>
     override val target: YText get() = rawEvent.target as YText
     public val delta: YTextDelta get() = rawEvent.textDelta
     public val textDelta: YTextDelta get() = delta
+
     // Upstream YTextEvent intentionally exposes empty added/deleted sets and represents
     // text changes exclusively through its delta.
     public val changes: YEventChanges<YTextDelta>
@@ -310,11 +314,14 @@ public class YXmlEvent internal constructor(event: YEvent) : YTypedEvent<YXmlSha
 public fun YEvent.asTypedEvent(): YTypedEvent<AbstractYType> = when (target.kind) {
     RootKind.Array -> YArrayEvent(this)
     RootKind.Map,
-    RootKind.XmlHook -> YMapEvent(this)
+    RootKind.XmlHook,
+    -> YMapEvent(this)
     RootKind.Text,
-    RootKind.XmlText -> YTextEvent(this)
+    RootKind.XmlText,
+    -> YTextEvent(this)
     RootKind.XmlFragment,
-    RootKind.XmlElement -> YXmlEvent(this)
+    RootKind.XmlElement,
+    -> YXmlEvent(this)
 }
 
 public fun YEvent.asArrayEvent(): YArrayEvent = YArrayEvent(this)

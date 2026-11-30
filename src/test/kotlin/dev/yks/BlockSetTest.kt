@@ -97,16 +97,25 @@ internal class BlockSetTest {
     @Test
     fun blockSetEarlierStubsSliceLaterContentWithoutMutatingIt() {
         val original = item(1, 0, "abcde")
-        val base = BlockSet(linkedMapOf(1L to BlockRange(mutableListOf(
-            GC(Id(1, 1), 1), Skip(Id(1, 2), 1), GC(Id(1, 3), 1),
-        ))))
+        val base = BlockSet(
+            linkedMapOf(
+                1L to BlockRange(
+                    mutableListOf(
+                        GC(Id(1, 1), 1), Skip(Id(1, 2), 1), GC(Id(1, 3), 1),
+                    ),
+                ),
+            ),
+        )
         base.insertInto(BlockSet(linkedMapOf(1L to BlockRange(mutableListOf(original)))))
 
         val refs = base.clients.getValue(1).refs
         assertEquals((0L..4L).map { Id(1, it) }, refs.map { it.id })
-        assertEquals(listOf("a", "c", "e"), refs.filterIsInstance<ItemStruct>().map {
-            it.content.getContent().single()
-        })
+        assertEquals(
+            listOf("a", "c", "e"),
+            refs.filterIsInstance<ItemStruct>().map {
+                it.content.getContent().single()
+            },
+        )
         assertTrue(refs[1] is GC && refs[3] is GC)
         assertEquals("abcde", (original.content as ContentString).str)
         assertEquals(5L, original.length)

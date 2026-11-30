@@ -138,9 +138,11 @@ internal class UpdateApiTest {
     @Test
     fun mergeUpdatesV2LosslessPreservesPrivateSingleInputWithoutReturningV1() {
         val source = YDoc(clientId = 1)
-        source.getXmlFragment("xml").push(YXmlElement("p").also { element ->
-            element.push(YXmlText("private"))
-        })
+        source.getXmlFragment("xml").push(
+            YXmlElement("p").also { element ->
+                element.push(YXmlText("private"))
+            },
+        )
         val privateUpdate = source.encodeStateAsUpdateLossless()
 
         val merged = mergeUpdatesV2Lossless(listOf(privateUpdate))
@@ -621,11 +623,13 @@ internal class UpdateApiTest {
         val deletedTextId = convertedDecoded.deleteSet.ranges().single().let { (client, range) ->
             Id(client, range.clock)
         }
-        assertTrue(convertedDecoded.structs.any { struct ->
-            struct.content is ContentString &&
-                deletedTextId.client == struct.id.client &&
-                deletedTextId.clock in struct.id.clock until struct.id.clock + struct.length
-        })
+        assertTrue(
+            convertedDecoded.structs.any { struct ->
+                struct.content is ContentString &&
+                    deletedTextId.client == struct.id.client &&
+                    deletedTextId.clock in struct.id.clock until struct.id.clock + struct.length
+            },
+        )
         assertTrue(convertedDecoded.deleteSet.contains(deletedTextId))
         fun logicalStructuralFields(decoded: DecodedUpdate): List<List<Any?>> = decoded.structs.flatMap { struct ->
             (0 until struct.length).map { offset ->
@@ -666,24 +670,30 @@ internal class UpdateApiTest {
         val text = source.getText("body")
         text.insert(0, "secret", mapOf("author" to "alice", "bold" to true))
         text.delete(1)
-        source.getMap("meta").setAttrs(mapOf(
-            "title" to "private",
-            "count" to 42,
-            "nested" to mapOf("token" to "hidden"),
-        ))
-        source.getArray("items").push(listOf(
-            "visible",
-            7,
-            listOf("nested"),
-            mapOf("field" to "value"),
-            byteArrayOf(1, 2, 3),
-        ))
-        source.getXmlFragment("xml").push(listOf(
-            YXmlElement("p").also { element ->
-                element.setAttr("title", "hidden")
-                element.push(listOf(YXmlText("hello")))
-            },
-        ))
+        source.getMap("meta").setAttrs(
+            mapOf(
+                "title" to "private",
+                "count" to 42,
+                "nested" to mapOf("token" to "hidden"),
+            ),
+        )
+        source.getArray("items").push(
+            listOf(
+                "visible",
+                7,
+                listOf("nested"),
+                mapOf("field" to "value"),
+                byteArrayOf(1, 2, 3),
+            ),
+        )
+        source.getXmlFragment("xml").push(
+            listOf(
+                YXmlElement("p").also { element ->
+                    element.setAttr("title", "hidden")
+                    element.push(listOf(YXmlText("hello")))
+                },
+            ),
+        )
         val update = source.encodeStateAsUpdateLossless()
 
         val obfuscated = obfuscateUpdateLossless(update)
@@ -752,12 +762,14 @@ internal class UpdateApiTest {
     @Test
     fun obfuscateUpdatePreservesOrReplacesFormattedXmlTextAttributes() {
         val source = YDoc(clientId = 1)
-        source.getXmlFragment("xml").applyDelta(listOf(
-            YArrayDeltaOp(
-                insert = listOf("secret"),
-                attributes = mapOf("bold" to true, "label" to "private"),
+        source.getXmlFragment("xml").applyDelta(
+            listOf(
+                YArrayDeltaOp(
+                    insert = listOf("secret"),
+                    attributes = mapOf("bold" to true, "label" to "private"),
+                ),
             ),
-        ))
+        )
 
         val obfuscated = createDocFromUpdateLossless(obfuscateUpdateLossless(source.encodeStateAsUpdateLossless()))
         val preservedFormatting = createDocFromUpdateLossless(
@@ -768,17 +780,21 @@ internal class UpdateApiTest {
         )
 
         assertEquals(
-            listOf(YArrayDeltaOp(
-                insert = listOf("000000"),
-                attributes = mapOf("0" to false, "1" to "0000000"),
-            )),
+            listOf(
+                YArrayDeltaOp(
+                    insert = listOf("000000"),
+                    attributes = mapOf("0" to false, "1" to "0000000"),
+                ),
+            ),
             obfuscated.getXmlFragment("xml").toDelta(),
         )
         assertEquals(
-            listOf(YArrayDeltaOp(
-                insert = listOf("000000"),
-                attributes = mapOf("bold" to true, "label" to "private"),
-            )),
+            listOf(
+                YArrayDeltaOp(
+                    insert = listOf("000000"),
+                    attributes = mapOf("bold" to true, "label" to "private"),
+                ),
+            ),
             preservedFormatting.getXmlFragment("xml").toDelta(),
         )
     }
@@ -1284,20 +1300,26 @@ internal class UpdateApiTest {
         val cases = listOf(
             mergeUpdates(updates),
             mergeUpdates(updates.asReversed()),
-            mergeUpdates(listOf(
-                mergeUpdates(updates.drop(2)),
-                mergeUpdates(updates.take(2)),
-            )),
-            mergeUpdates(listOf(
-                mergeUpdates(updates.drop(2)),
-                mergeUpdates(updates.subList(1, 3)),
-                updates[0],
-            )),
-            mergeUpdates(listOf(
-                mergeUpdates(listOf(updates[0], updates[2])),
-                mergeUpdates(listOf(updates[1], updates[3])),
-                mergeUpdates(updates.drop(4)),
-            )),
+            mergeUpdates(
+                listOf(
+                    mergeUpdates(updates.drop(2)),
+                    mergeUpdates(updates.take(2)),
+                ),
+            ),
+            mergeUpdates(
+                listOf(
+                    mergeUpdates(updates.drop(2)),
+                    mergeUpdates(updates.subList(1, 3)),
+                    updates[0],
+                ),
+            ),
+            mergeUpdates(
+                listOf(
+                    mergeUpdates(listOf(updates[0], updates[2])),
+                    mergeUpdates(listOf(updates[1], updates[3])),
+                    mergeUpdates(updates.drop(4)),
+                ),
+            ),
         )
         val duplicated = mergeUpdates(cases)
 

@@ -38,22 +38,34 @@ internal class UpdateContentIdsTest {
         val decoder = BinaryDecoder(encoder.toByteArray())
         val read = readContentIds(decoder)
 
-        assertContentIdsEquals(createContentIds(
-            inserts = idSet(1, 0, 4, 2, 0, 1),
-            deletes = idSet(1, 1, 1, 3, 0, 1),
-        ), merged)
-        assertContentIdsEquals(createContentIds(
-            inserts = idSet(1, 3, 1, 2, 0, 1),
-            deletes = idSet(3, 0, 1),
-        ), excluded)
-        assertContentIdsEquals(createContentIds(
-            inserts = idSet(1, 2, 2),
-            deletes = idSet(1, 1, 1),
-        ), intersected)
-        assertContentIdsEquals(createContentIds(
-            inserts = idSet(1, 3, 1),
-            deletes = idSet(3, 0, 1),
-        ), intersectedWithMap)
+        assertContentIdsEquals(
+            createContentIds(
+                inserts = idSet(1, 0, 4, 2, 0, 1),
+                deletes = idSet(1, 1, 1, 3, 0, 1),
+            ),
+            merged,
+        )
+        assertContentIdsEquals(
+            createContentIds(
+                inserts = idSet(1, 3, 1, 2, 0, 1),
+                deletes = idSet(3, 0, 1),
+            ),
+            excluded,
+        )
+        assertContentIdsEquals(
+            createContentIds(
+                inserts = idSet(1, 2, 2),
+                deletes = idSet(1, 1, 1),
+            ),
+            intersected,
+        )
+        assertContentIdsEquals(
+            createContentIds(
+                inserts = idSet(1, 3, 1),
+                deletes = idSet(3, 0, 1),
+            ),
+            intersectedWithMap,
+        )
         assertContentIdsEquals(merged, decoded)
         assertContentIdsEquals(merged, read)
         assertFalse(decoder.hasRemaining())
@@ -136,10 +148,13 @@ internal class UpdateContentIdsTest {
         val decoder = BinaryDecoder(encoder.toByteArray())
         val read = readContentMap(decoder)
 
-        assertContentIdsEquals(createContentIds(
-            inserts = idSet(1, 0, 4, 2, 0, 1),
-            deletes = idSet(1, 1, 1, 3, 0, 1),
-        ), createContentIdsFromContentMap(merged))
+        assertContentIdsEquals(
+            createContentIds(
+                inserts = idSet(1, 0, 4, 2, 0, 1),
+                deletes = idSet(1, 1, 1, 3, 0, 1),
+            ),
+            createContentIdsFromContentMap(merged),
+        )
         assertFalse(excludedByIds.inserts.has(1, 1))
         assertFalse(excludedByIds.deletes.has(1, 1))
         assertFalse(excludedByMap.inserts.has(1, 3))

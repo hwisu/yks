@@ -1,5 +1,6 @@
 package dev.yks
 
+import org.junit.jupiter.api.assertTimeoutPreemptively
 import java.math.BigInteger
 import java.time.Duration
 import kotlin.test.Test
@@ -8,7 +9,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
-import org.junit.jupiter.api.assertTimeoutPreemptively
 
 internal class CodecValueCorrectnessTest {
     @Test

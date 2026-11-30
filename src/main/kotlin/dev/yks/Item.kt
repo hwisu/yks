@@ -158,7 +158,8 @@ internal sealed class ItemContent {
 internal fun ItemContent.isCountable(): Boolean = when (this) {
     is ItemContent.TextFormat,
     is ItemContent.NativeTextFormat,
-    is ItemContent.Deleted -> false
+    is ItemContent.Deleted,
+    -> false
     else -> true
 }
 

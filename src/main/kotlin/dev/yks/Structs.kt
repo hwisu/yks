@@ -1,6 +1,10 @@
 package dev.yks
 
+// Public names mirror the Yjs exports; renaming them would break callers.
+@Suppress("ktlint:standard:property-naming")
 public const val structGCRefNumber: Int = 0
+
+@Suppress("ktlint:standard:property-naming")
 public const val structSkipRefNumber: Int = 10
 
 public open class AbstractStruct(

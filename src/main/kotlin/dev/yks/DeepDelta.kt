@@ -312,9 +312,11 @@ private fun textFormatAttributionsByTarget(
     val textItems = type.doc.sequence(type.name)
         .filter { item ->
             item.content.kind == type.kind &&
-                (item.content is ItemContent.Text ||
-                    item.content is ItemContent.TextEmbed ||
-                    item.content is ItemContent.XmlType)
+                (
+                    item.content is ItemContent.Text ||
+                        item.content is ItemContent.TextEmbed ||
+                        item.content is ItemContent.XmlType
+                    )
         }
     if (textItems.isEmpty()) return emptyMap()
     val attributionsByTarget = linkedMapOf<Id, Map<String, Any?>>()
@@ -346,32 +348,33 @@ private fun textFormatAttributionsByTarget(
     val activeNativeAttributions = linkedMapOf<String, Map<String, Any?>>()
     type.doc.sequence(type.name)
         .forEach { item ->
-        if (item.content.kind != type.kind) return@forEach
-        when (val content = item.content) {
-            is ItemContent.NativeTextFormat -> {
-                val attribution = if (content.value == YValue.Null) {
-                    emptyMap()
-                } else {
-                    item.readRenderedContents(type.doc, options)
-                        .map { rendered -> nativeFormatAttribution(content.key, rendered.attrs, rendered.deleted) }
-                        .fold(emptyMap<String, Any?>()) { merged, value -> merged.mergeTextAttribution(value) }
+            if (item.content.kind != type.kind) return@forEach
+            when (val content = item.content) {
+                is ItemContent.NativeTextFormat -> {
+                    val attribution = if (content.value == YValue.Null) {
+                        emptyMap()
+                    } else {
+                        item.readRenderedContents(type.doc, options)
+                            .map { rendered -> nativeFormatAttribution(content.key, rendered.attrs, rendered.deleted) }
+                            .fold(emptyMap<String, Any?>()) { merged, value -> merged.mergeTextAttribution(value) }
+                    }
+                    activeNativeAttributions[content.key] = attribution
                 }
-                activeNativeAttributions[content.key] = attribution
+                is ItemContent.Text,
+                is ItemContent.TextEmbed,
+                is ItemContent.XmlType,
+                -> {
+                    val attribution = activeNativeAttributions.values.fold(emptyMap<String, Any?>()) { merged, value ->
+                        merged.mergeTextAttribution(value)
+                    }
+                    if (attribution.isNotEmpty()) {
+                        attributionsByTarget[item.id] = attributionsByTarget[item.id]
+                            .orEmpty()
+                            .mergeTextAttribution(attribution)
+                    }
+                }
+                else -> Unit
             }
-            is ItemContent.Text,
-            is ItemContent.TextEmbed,
-            is ItemContent.XmlType -> {
-                val attribution = activeNativeAttributions.values.fold(emptyMap<String, Any?>()) { merged, value ->
-                    merged.mergeTextAttribution(value)
-                }
-                if (attribution.isNotEmpty()) {
-                    attributionsByTarget[item.id] = attributionsByTarget[item.id]
-                        .orEmpty()
-                        .mergeTextAttribution(attribution)
-                }
-            }
-            else -> Unit
-        }
         }
     return attributionsByTarget
 }
@@ -490,11 +493,13 @@ private fun renderXmlElementChildrenDeepDelta(
                         options.nestedValueOptions(rendered.action),
                     ),
                 )
-                RenderedDeltaAction.Retain -> rendered.item.content
-                    .modifiedXmlChildDeepDeltaValue(type.doc, options)
-                    ?.let(::add)
+                RenderedDeltaAction.Retain ->
+                    rendered.item.content
+                        .modifiedXmlChildDeepDeltaValue(type.doc, options)
+                        ?.let(::add)
                 RenderedDeltaAction.Delete,
-                RenderedDeltaAction.Skip -> Unit
+                RenderedDeltaAction.Skip,
+                -> Unit
             }
         }
     }
@@ -940,16 +945,19 @@ internal fun List<YArrayDeltaOp>.toDeepDeltaValues(
 internal fun YTextDelta.toDeepDeltaValues(
     options: DeepDeltaRenderOptions = DeepDeltaRenderOptions(),
 ): YTextDelta =
-    YTextDelta(ops.map { op ->
-        op.copy(
-            insert = when (val insert = op.insert) {
-                is String,
-                null -> insert
-                else -> insert.toDeepDeltaValue(options)
-            },
-            attributes = op.attributes.mapValues { (_, value) -> value.toDeepDeltaValue(options) }.toSortedMap(),
-        )
-    })
+    YTextDelta(
+        ops.map { op ->
+            op.copy(
+                insert = when (val insert = op.insert) {
+                    is String,
+                    null,
+                    -> insert
+                    else -> insert.toDeepDeltaValue(options)
+                },
+                attributes = op.attributes.mapValues { (_, value) -> value.toDeepDeltaValue(options) }.toSortedMap(),
+            )
+        },
+    )
 
 internal fun YMapDelta.toDeepDeltaValues(
     options: DeepDeltaRenderOptions = DeepDeltaRenderOptions(),
@@ -996,16 +1004,19 @@ internal fun List<YArrayDeltaOp>.fromDeepDeltaValues(doc: YDoc): List<YArrayDelt
     }
 
 internal fun YTextDelta.fromDeepDeltaValues(doc: YDoc): YTextDelta =
-    YTextDelta(ops.map { op ->
-        op.copy(
-            insert = when (val insert = op.insert) {
-                is String,
-                null -> insert
-                else -> insert.fromDeepDeltaValue(doc)
-            },
-            attributes = op.attributes.fromDeepDeltaValues(doc),
-        )
-    })
+    YTextDelta(
+        ops.map { op ->
+            op.copy(
+                insert = when (val insert = op.insert) {
+                    is String,
+                    null,
+                    -> insert
+                    else -> insert.fromDeepDeltaValue(doc)
+                },
+                attributes = op.attributes.fromDeepDeltaValues(doc),
+            )
+        },
+    )
 
 internal fun YXmlElementDeepDelta.toXmlElement(doc: YDoc): YXmlElement =
     YXmlElement(nodeName).also { element ->

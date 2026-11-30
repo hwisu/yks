@@ -247,9 +247,12 @@ internal class YXmlTest {
                 }
             }.toList(),
         )
-        assertEquals(listOf("p", "footer"), element.createTreeWalker { it is YXmlElement }.map {
-            (it as YXmlElement).nodeName
-        }.toList())
+        assertEquals(
+            listOf("p", "footer"),
+            element.createTreeWalker { it is YXmlElement }.map {
+                (it as YXmlElement).nodeName
+            }.toList(),
+        )
     }
 
     @Test
@@ -391,11 +394,13 @@ internal class YXmlTest {
         fragment.push(YXmlElement("a"), YXmlElement("b"), YXmlElement("c"))
         fragment.useRenderer(renderer)
 
-        fragment.applyDelta(listOf(
-            YArrayDeltaOp(retain = 1),
-            YArrayDeltaOp(insert = listOf(YXmlElement("x"))),
-            YArrayDeltaOp(delete = 1),
-        ))
+        fragment.applyDelta(
+            listOf(
+                YArrayDeltaOp(retain = 1),
+                YArrayDeltaOp(insert = listOf(YXmlElement("x"))),
+                YArrayDeltaOp(delete = 1),
+            ),
+        )
 
         assertEquals("<a></a><b></b><x></x>", fragment.toString())
     }
@@ -440,13 +445,19 @@ internal class YXmlTest {
         val doc = YDoc(clientId = 1)
         val fragment = doc.getXmlFragment("xml")
 
-        fragment.applyDelta(listOf(YArrayDeltaOp(insert = listOf(
-            mapOf(
-                "nodeName" to "p",
-                "attributes" to mapOf("class" to "intro"),
-                "children" to listOf("hello"),
+        fragment.applyDelta(
+            listOf(
+                YArrayDeltaOp(
+                    insert = listOf(
+                        mapOf(
+                            "nodeName" to "p",
+                            "attributes" to mapOf("class" to "intro"),
+                            "children" to listOf("hello"),
+                        ),
+                    ),
+                ),
             ),
-        ))))
+        )
 
         assertEquals("<p class=\"intro\">hello</p>", fragment.toString())
     }
@@ -479,7 +490,7 @@ internal class YXmlTest {
         )
         val seen = mutableListOf<String>()
 
-        element.forEachIndexed { index, node -> seen.add("$index:${node}") }
+        element.forEachIndexed { index, node -> seen.add("$index:$node") }
         val mapped = element.map { it.toJson() }
         (element.toArray()[1] as YXmlElement).setAttr("changed", true)
 
@@ -505,12 +516,18 @@ internal class YXmlTest {
 
         assertEquals(listOf("<section role=\"main\">hello<br></br></section>@0", "tail@1"), fragment.map { node, index -> "$node@$index" })
         assertEquals(listOf("hello@0", "<br></br>@1"), element.map { node, index -> "$node@$index" })
-        assertEquals(listOf("<section role=\"main\">hello<br></br></section>@0:true", "tail@1:true"), fragment.map { node, index, type ->
-            "$node@$index:${type === fragment}"
-        })
-        assertEquals(listOf("hello@0:true", "<br></br>@1:true"), element.map { node, index, type ->
-            "$node@$index:${type === element}"
-        })
+        assertEquals(
+            listOf("<section role=\"main\">hello<br></br></section>@0:true", "tail@1:true"),
+            fragment.map { node, index, type ->
+                "$node@$index:${type === fragment}"
+            },
+        )
+        assertEquals(
+            listOf("hello@0:true", "<br></br>@1:true"),
+            element.map { node, index, type ->
+                "$node@$index:${type === element}"
+            },
+        )
 
         fragment.forEach { node, index -> fragmentSeen.add("$node@$index") }
         element.forEach { node, index -> elementSeen.add("$node@$index") }
@@ -661,12 +678,18 @@ internal class YXmlTest {
         assertSame(liveElement, deltaValues[1])
         assertSame(liveText, deltaValues[2])
 
-        assertEquals(listOf("static@0", "element@1", "text@2"), fragment.map { value, index ->
-            "${xmlAccessorLabel(value, liveElement, liveText)}@$index"
-        })
-        assertEquals(listOf("static@0:true", "element@1:true", "text@2:true"), fragment.map { value, index, type ->
-            "${xmlAccessorLabel(value, liveElement, liveText)}@$index:${type === fragment}"
-        })
+        assertEquals(
+            listOf("static@0", "element@1", "text@2"),
+            fragment.map { value, index ->
+                "${xmlAccessorLabel(value, liveElement, liveText)}@$index"
+            },
+        )
+        assertEquals(
+            listOf("static@0:true", "element@1:true", "text@2:true"),
+            fragment.map { value, index, type ->
+                "${xmlAccessorLabel(value, liveElement, liveText)}@$index:${type === fragment}"
+            },
+        )
 
         val seen = mutableListOf<String>()
         val seenWithType = mutableListOf<String>()
@@ -710,7 +733,7 @@ internal class YXmlTest {
             fragment.createTreeWalker().map { node ->
                 when (node) {
                     is YXmlElementType -> node.nodeName
-                    is YXmlTextType -> "text:${node}"
+                    is YXmlTextType -> "text:$node"
                     is YXmlElement -> node.nodeName
                     is YXmlText -> node.toJson()
                     else -> "unknown"
@@ -721,15 +744,18 @@ internal class YXmlTest {
             listOf("section", "span"),
             fragment.createTreeWalker { it is YXmlElementType }.map { (it as YXmlElementType).nodeName }.toList(),
         )
-        assertEquals(listOf("prefix@0:true", "text:body@1:true", "span@2:true"), section.map { node, index, type ->
-            val label = when (node) {
-                is YXmlText -> node.toJson()
-                is YXmlTextType -> "text:${node}"
-                is YXmlElementType -> node.nodeName
-                else -> "unknown"
-            }
-            "$label@$index:${type === section}"
-        })
+        assertEquals(
+            listOf("prefix@0:true", "text:body@1:true", "span@2:true"),
+            section.map { node, index, type ->
+                val label = when (node) {
+                    is YXmlText -> node.toJson()
+                    is YXmlTextType -> "text:$node"
+                    is YXmlElementType -> node.nodeName
+                    else -> "unknown"
+                }
+                "$label@$index:${type === section}"
+            },
+        )
     }
 
     @Test

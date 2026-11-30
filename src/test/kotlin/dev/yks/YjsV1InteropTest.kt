@@ -1,5 +1,7 @@
 package dev.yks
 
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.absolutePathString
@@ -7,8 +9,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
-import org.junit.jupiter.api.Tag
-import org.junit.jupiter.api.Test
 
 @Tag("yjs-interop")
 internal class YjsV1InteropTest {

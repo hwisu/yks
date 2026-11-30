@@ -1,13 +1,31 @@
 package dev.yks
 
+// Public names mirror the Yjs exports; renaming them would break callers.
+@Suppress("ktlint:standard:property-naming")
 public const val contentDeletedRefNumber: Int = 1
+
+@Suppress("ktlint:standard:property-naming")
 public const val contentJSONRefNumber: Int = 2
+
+@Suppress("ktlint:standard:property-naming")
 public const val contentBinaryRefNumber: Int = 3
+
+@Suppress("ktlint:standard:property-naming")
 public const val contentStringRefNumber: Int = 4
+
+@Suppress("ktlint:standard:property-naming")
 public const val contentEmbedRefNumber: Int = 5
+
+@Suppress("ktlint:standard:property-naming")
 public const val contentFormatRefNumber: Int = 6
+
+@Suppress("ktlint:standard:property-naming")
 public const val contentTypeRefNumber: Int = 7
+
+@Suppress("ktlint:standard:property-naming")
 public const val contentAnyRefNumber: Int = 8
+
+@Suppress("ktlint:standard:property-naming")
 public const val contentDocRefNumber: Int = 9
 
 public abstract class AbstractContent {
@@ -448,12 +466,14 @@ public fun readContentString(decoder: UpdateContentDecoder): ContentString = Con
 public fun readContentJSON(decoder: UpdateContentDecoder): ContentJSON {
     val len = decoder.readLen().toDecodedCount()
     require(len >= 0) { "content JSON length must be non-negative" }
-    return ContentJSON(List(len) {
-        when (val encoded = decoder.readString()) {
-            "undefined" -> null
-            else -> parseJsonLiteral(encoded)
-        }
-    })
+    return ContentJSON(
+        List(len) {
+            when (val encoded = decoder.readString()) {
+                "undefined" -> null
+                else -> parseJsonLiteral(encoded)
+            }
+        },
+    )
 }
 
 public fun readContentFormat(decoder: UpdateContentDecoder): ContentFormat =

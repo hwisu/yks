@@ -9,8 +9,8 @@ import dev.yks.YMap
 import dev.yks.YTextDeltaOp
 import dev.yks.YUnopenedRoot
 import dev.yks.YValue
-import dev.yks.createContentAttribute
 import dev.yks.createAttributionsRenderer
+import dev.yks.createContentAttribute
 import dev.yks.createIdMap
 import dev.yks.createIdSet
 import dev.yks.snapshot
@@ -19,9 +19,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertSame
-import kotlin.test.assertNull
 import kotlin.test.assertNotSame
+import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalYjs14Api::class)
@@ -232,7 +232,7 @@ internal class UnifiedTypeTest {
                     "format" to YValue.MapValue(
                         mapOf("bold" to YValue.ListValue(listOf(YValue.StringValue("bob")))),
                     )
-                ),
+                    ),
             ),
             assertIs<ChildOp.Retain>(delta.children[1]).attribution,
         )
@@ -298,9 +298,12 @@ internal class UnifiedTypeTest {
         val correction = outer.asV14Type().applyDeltaWithCorrection(requested, renderer = renderer)
 
         assertEquals(
-            AttributeOp.Set(DeltaValue.integer(1), DeltaAttribution.of(
-                mapOf("delete" to YValue.ListValue(listOf(YValue.StringValue("bob")))),
-            )),
+            AttributeOp.Set(
+                DeltaValue.integer(1),
+                DeltaAttribution.of(
+                    mapOf("delete" to YValue.ListValue(listOf(YValue.StringValue("bob")))),
+                ),
+            ),
             nested.asV14Type().toDelta(renderer).attributes["count"],
         )
         val modify = assertIs<ChildOp.Modify>(checkNotNull(correction).children.single())
