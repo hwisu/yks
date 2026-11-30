@@ -12,6 +12,8 @@ concurrency:
   group: publish-${{ github.ref }}
   cancel-in-progress: false
 
+# Release jobs build without dependency caches, so a poisoned
+# cache entry cannot reach published artifacts.
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -20,6 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
@@ -28,18 +31,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
 
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
         with:
           node-version: '22'
-          cache: npm
+          package-manager-cache: false
 
       - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
         with:
           toolchain: '1.99.0'
           components: rustfmt
-          cache-workspaces: interop/yrs-oracle -> target
+          cache: false
 
       - name: Validate release tag
         id: version
@@ -69,12 +71,15 @@ jobs:
       - name: Verify reproducible release artifacts
         env:
           BUILD_REVISION: ${{ github.sha }}
-        run: ./scripts/verify-reproducible-artifacts.sh "${{ steps.version.outputs.value }}"
+          RELEASE_VERSION: ${{ steps.version.outputs.value }}
+        run: ./scripts/verify-reproducible-artifacts.sh "$RELEASE_VERSION"
 
       - name: Verify Kotlin, interoperability, and published consumer
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.value }}
-        run: ./gradlew clean check consumerSmokeTest consumerKotlinCompatibilityTest --no-daemon "-PreleaseVersion=$RELEASE_VERSION" "-PbuildRevision=$GITHUB_SHA"
+        run: >-
+          ./gradlew clean check consumerSmokeTest consumerKotlinCompatibilityTest --no-daemon
+          "-PreleaseVersion=$RELEASE_VERSION" "-PbuildRevision=$GITHUB_SHA"
 
       - run: npm run test:security
       - run: npm audit --audit-level=high
@@ -91,18 +96,21 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a # v5
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
 
       - name: Publish to GitHub Packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_VERSION: ${{ needs.verify.outputs.version }}
-        run: ./gradlew publishAllPublicationsToGitHubPackagesRepository --no-daemon "-PreleaseVersion=$RELEASE_VERSION" "-PbuildRevision=$GITHUB_SHA"
+        run: >-
+          ./gradlew publishAllPublicationsToGitHubPackagesRepository --no-daemon
+          "-PreleaseVersion=$RELEASE_VERSION" "-PbuildRevision=$GITHUB_SHA"
 
   verify-consumer:
     needs:
@@ -114,12 +122,13 @@ jobs:
       packages: read
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a # v5
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
 
       - name: Verify consumption from GitHub Packages
         env:

@@ -1,0 +1,22 @@
+# GitHub Actions workflows; keep defaults except where Actions syntax conflicts.
+extends: default
+
+ignore: |
+  .gradle/
+  .kotlin/
+  build/
+  experiments/
+  interop/yrs-oracle/target/
+  node_modules/
+
+rules:
+  document-start: disable
+  # Actions uses the bare `on:` key.
+  truthy:
+    check-keys: false
+  # Pinned action SHAs are long by design.
+  line-length:
+    max: 120
+  # Pinned actions use `uses: owner/repo@sha # vN`.
+  comments:
+    min-spaces-from-content: 1
