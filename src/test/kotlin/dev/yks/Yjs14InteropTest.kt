@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
 @Tag("yjs-interop")
-class Yjs14InteropTest {
+internal class Yjs14InteropTest {
     private val projectDirectory: Path =
         Path.of(System.getProperty("yks.projectDirectory", System.getProperty("user.dir")))
 

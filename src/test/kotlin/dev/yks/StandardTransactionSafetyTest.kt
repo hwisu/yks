@@ -7,7 +7,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class StandardTransactionSafetyTest {
+internal class StandardTransactionSafetyTest {
     @Test
     fun standardListenerAtomicallyRejectsStaticXmlWithoutAnyObserverEvent() {
         val doc = YDoc(clientId = 1)

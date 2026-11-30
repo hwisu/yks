@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class YMapDeltaTest {
+internal class YMapDeltaTest {
     @Test
     fun toDeltaRendersMapAttributesAsSetOps() {
         val doc = YDoc(clientId = 1)

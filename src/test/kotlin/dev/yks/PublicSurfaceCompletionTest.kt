@@ -7,7 +7,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class PublicSurfaceCompletionTest {
+internal class PublicSurfaceCompletionTest {
     @Test
     fun connectorAliasesAndStructuralHelpersExposeUpstreamShapes() {
         val doc = YDoc(clientId = 1)

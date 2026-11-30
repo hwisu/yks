@@ -8,7 +8,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-class ContentTest {
+internal class ContentTest {
     @Test
     fun contentClassesExposeYjsLikeRefsLengthCountabilityCopySplitAndMerge() {
         val any = ContentAny(listOf("a", 1, byteArrayOf(1, 2)))

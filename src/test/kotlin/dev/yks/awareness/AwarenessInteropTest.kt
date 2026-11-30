@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import org.junit.jupiter.api.Tag
 
 @Tag("yjs-interop")
-class AwarenessInteropTest {
+internal class AwarenessInteropTest {
     @Test
     fun appliesUpdateProducedByPinnedYProtocols() {
         val output = runOracle("emit").trim()

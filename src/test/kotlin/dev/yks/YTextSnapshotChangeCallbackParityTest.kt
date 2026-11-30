@@ -3,7 +3,7 @@ package dev.yks
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class YTextSnapshotChangeCallbackParityTest {
+internal class YTextSnapshotChangeCallbackParityTest {
     @Test
     fun customChangeCallbackRunsOnceForAContiguousInsertedString() {
         val doc = YDoc(clientId = 7, gc = false)

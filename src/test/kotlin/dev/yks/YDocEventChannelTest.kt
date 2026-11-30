@@ -7,7 +7,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class YDocEventChannelTest {
+internal class YDocEventChannelTest {
     @Test
     fun batchObserverRegisteredDuringAnUpdateSeesTheWholeCleanupBatch() {
         val doc = YDoc(clientId = 1)

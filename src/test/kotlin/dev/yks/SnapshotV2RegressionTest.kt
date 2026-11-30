@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class SnapshotV2RegressionTest {
+internal class SnapshotV2RegressionTest {
     @Test
     fun snapshotContainsUpdateV2DecodesGenuineV2StructsAndDeletes() {
         val doc = YDoc(clientId = 1, gc = false)

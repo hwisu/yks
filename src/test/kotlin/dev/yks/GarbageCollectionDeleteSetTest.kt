@@ -7,7 +7,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-class GarbageCollectionDeleteSetTest {
+internal class GarbageCollectionDeleteSetTest {
     @Test
     fun locallyCollectedNestedTypeEncodesTheStateUpstreamEncodes() {
         val doc = YDoc(clientId = 1)

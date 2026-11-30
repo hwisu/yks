@@ -6,7 +6,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class StructHelperTest {
+internal class StructHelperTest {
     @Test
     fun abstractStructHelpersSearchSplitMergeAndAddToIdSet() {
         val skip = Skip(Id(1, 0), 2)

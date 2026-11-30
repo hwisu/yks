@@ -6,7 +6,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class PermanentUserDataTest {
+internal class PermanentUserDataTest {
     @Test
     fun mapsMultipleClientIdsToUserDescriptions() {
         val doc = YDoc(clientId = 1)

@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class YTypeApiAliasTest {
+internal class YTypeApiAliasTest {
     @Test
     fun attributionItemsConvertToUpstreamAttributionShape() {
         val attrs = listOf(

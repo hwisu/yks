@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-class EmptyInsertParityTest {
+internal class EmptyInsertParityTest {
     @Test
     fun integratedEmptyArrayAndXmlInsertsEmitTransactionsAndValidateBounds() {
         val doc = YDoc(clientId = 1)

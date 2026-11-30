@@ -7,7 +7,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-class UpdateEncoderDecoderTest {
+internal class UpdateEncoderDecoderTest {
     @Test
     fun updateEncoderV1RoundTripsPrimitiveFields() {
         val encoder = UpdateEncoderV1()

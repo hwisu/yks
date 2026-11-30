@@ -14,7 +14,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class AwarenessTest {
+internal class AwarenessTest {
     @Test
     fun concurrentFieldEditsPreserveEveryIndependentAdditionAndRemoval() {
         val fields = (0 until 8).map { "field-$it" }

@@ -6,7 +6,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class RendererTest {
+internal class RendererTest {
     @Test
     fun attributionJsonSchemaValidatesUpstreamAttributionShape() {
         val attribution = mapOf(

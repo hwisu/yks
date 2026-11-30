@@ -25,7 +25,7 @@ import kotlin.test.assertNotSame
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalYjs14Api::class)
-class UnifiedTypeTest {
+internal class UnifiedTypeTest {
     @Test
     fun builderCoalescesRunsAndBecomesReadOnlyAtDone() {
         val builder = DeltaBuilder("p")

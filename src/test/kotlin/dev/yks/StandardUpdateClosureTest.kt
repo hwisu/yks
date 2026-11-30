@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** Verifies that strict update utilities remain closed over genuine upstream Yjs wire updates. */
-class StandardUpdateClosureTest {
+internal class StandardUpdateClosureTest {
     private val fixtureDirectory = Path.of("interop/yjs-v1/fixtures")
     private val emptyStateVector = encodeStateVector(emptyMap())
 

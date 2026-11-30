@@ -5,7 +5,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
-class StateVectorTest {
+internal class StateVectorTest {
     @Test
     fun getStateReturnsTheNextClientClock() {
         val doc = YDoc(clientId = 7)

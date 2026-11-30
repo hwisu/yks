@@ -8,7 +8,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class YTypeAccessorParityTest {
+internal class YTypeAccessorParityTest {
     @Test
     fun mapExposesUpstreamStyleAttributeAccessors() {
         val doc = YDoc(clientId = 1)

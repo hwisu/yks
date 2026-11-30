@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /** Public-behavior regressions from Yrs 0.28.1, also checked against the Yjs oracles. */
-class UpstreamPatchRegressionTest {
+internal class UpstreamPatchRegressionTest {
     @Test
     fun pendingUpdatesReplayInEveryDeliveryOrderInBothFormats() {
         for (v2 in listOf(false, true)) {

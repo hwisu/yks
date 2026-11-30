@@ -9,7 +9,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class RelativePositionTest {
+internal class RelativePositionTest {
     @Test
     fun snapshotRenderersRetainCursorOffsetsInsideDeletedNodes() {
         val doc = YDoc(clientId = 1, gc = false)

@@ -34,6 +34,13 @@ java {
     withSourcesJar()
 }
 
+// explicitApi() covers only main. kotlin-lsp imports one compiler-argument set per Gradle project,
+// taken from compileKotlin, and applies it to every source set, so test and benchmark sources are
+// compiled in the same mode to keep editor diagnostics and the build in agreement.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    explicitApiMode.set(org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode.Strict)
+}
+
 val buildRevision = providers.gradleProperty("buildRevision").getOrElse("uncommitted")
 
 tasks.withType<AbstractArchiveTask>().configureEach {

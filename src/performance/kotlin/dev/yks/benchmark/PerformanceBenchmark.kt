@@ -108,7 +108,7 @@ private fun benchmark(
 
 private fun Double.jsonNumber(): String = "%.6f".format(java.util.Locale.ROOT, this)
 
-fun main(args: Array<String>) {
+public fun main(args: Array<String>) {
     require(args.size == 5) {
         "expected fixture path, warmup count, sample count, scenarios, and repeat counts"
     }

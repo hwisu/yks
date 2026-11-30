@@ -7,7 +7,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class UpdateContentIdsTest {
+internal class UpdateContentIdsTest {
     @Test
     fun contentIdsConstructionMergeExcludeIntersectAndEncodingRoundTrip() {
         val left = createContentIds(

@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class NestedTypeTest {
+internal class NestedTypeTest {
     @Test
     fun documentOwnedNestedTypesDoNotRenderAsRootsUntilInserted() {
         val doc = YDoc(clientId = 1)

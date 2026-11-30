@@ -14,7 +14,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class YSchemaTest {
+internal class YSchemaTest {
     @OptIn(ExperimentalYjs14Api::class)
     @Test
     fun experimentalNodeAliasesPreserveIdentityAndCheckNames() {

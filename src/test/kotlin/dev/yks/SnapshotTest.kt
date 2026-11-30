@@ -10,7 +10,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class SnapshotTest {
+internal class SnapshotTest {
     private val projectDirectory: Path = Path.of(System.getProperty("user.dir"))
 
     @Test

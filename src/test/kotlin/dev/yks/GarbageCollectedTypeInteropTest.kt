@@ -26,7 +26,7 @@ internal fun describeClocks(update: ByteArray): Map<Id, String> = buildMap {
 internal fun ByteArray.namesAnInternalType(): Boolean = String(this, Charsets.ISO_8859_1).contains("__yks")
 
 @Tag("yjs-interop")
-class GarbageCollectedTypeInteropTest {
+internal class GarbageCollectedTypeInteropTest {
     private val projectDirectory = Path.of(System.getProperty("user.dir"))
 
     @Test

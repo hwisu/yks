@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 @Tag("yrs-interop")
-class YrsInteropTest {
+internal class YrsInteropTest {
     private val projectDirectory: Path = Path.of(
         System.getProperty("yks.projectDirectory") ?: System.getProperty("user.dir"),
     )

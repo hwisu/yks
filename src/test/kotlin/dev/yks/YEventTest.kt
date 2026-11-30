@@ -8,7 +8,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class YEventTest {
+internal class YEventTest {
     @Test
     fun arrayObserverReceivesRetainDeleteInsertDelta() {
         val doc = YDoc(clientId = 1, gc = false)

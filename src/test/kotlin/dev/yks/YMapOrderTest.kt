@@ -3,7 +3,7 @@ package dev.yks
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class YMapOrderTest {
+internal class YMapOrderTest {
     @Test
     fun iterationPreservesFirstKeyInsertionAcrossUpdatesDeletesAndReinsertion() {
         val map = YDoc(clientId = 1, gc = false).getMap("ordered")

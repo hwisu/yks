@@ -7,7 +7,7 @@ import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class DetachedCloneParityTest {
+internal class DetachedCloneParityTest {
     @Test
     fun arrayMapAndTextNoArgClonesStayDetachedAndDeepCopyTheirGraphs() {
         val source = YDoc(clientId = 1)

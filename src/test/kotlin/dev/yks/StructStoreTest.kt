@@ -12,7 +12,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class StructStoreTest {
+internal class StructStoreTest {
     @Test
     fun longTextUsesOnePackedStructAndNearPayloadSizedStandardUpdate() {
         val doc = YDoc(clientId = 1)

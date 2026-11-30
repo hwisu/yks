@@ -3,7 +3,7 @@ package dev.yks
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class UpdateMetaTest {
+internal class UpdateMetaTest {
     @Test
     fun parsesV1StructClockBounds() {
         val doc = YDoc(clientId = 7, gc = false)

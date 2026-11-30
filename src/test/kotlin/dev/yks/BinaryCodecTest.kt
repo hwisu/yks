@@ -7,7 +7,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-class BinaryCodecTest {
+internal class BinaryCodecTest {
     @Test
     fun varUIntRoundTripsBoundaryValues() {
         val values = listOf(0L, 1L, 127L, 128L, 16_384L, Int.MAX_VALUE.toLong(), Long.MAX_VALUE)

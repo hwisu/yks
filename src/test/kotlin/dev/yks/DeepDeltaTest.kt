@@ -6,7 +6,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class DeepDeltaTest {
+internal class DeepDeltaTest {
     @Test
     fun arrayDeepDeltaRecursivelyRendersNestedSharedTypesInValuesAndAttrs() {
         val doc = YDoc(clientId = 1)

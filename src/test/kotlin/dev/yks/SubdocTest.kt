@@ -7,7 +7,7 @@ import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class SubdocTest {
+internal class SubdocTest {
     @Test
     fun documentOptionsExposeYjsDocMetadataFields() {
         val doc = YDoc(

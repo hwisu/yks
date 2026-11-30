@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 @Tag("yjs-interop")
-class YjsV1InteropTest {
+internal class YjsV1InteropTest {
     private val projectDirectory: Path = Path.of(System.getProperty("user.dir"))
     private val fixture: Path = projectDirectory.resolve("interop/yjs-v1/fixtures/hello-text-v1.bin")
 

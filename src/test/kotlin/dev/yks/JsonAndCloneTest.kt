@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class JsonAndCloneTest {
+internal class JsonAndCloneTest {
     @Test
     fun documentToJsonSerializesRootTypes() {
         val doc = YDoc(clientId = 1)

@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertFailsWith
 
-class SnapshotWireSafetyTest {
+internal class SnapshotWireSafetyTest {
     @Test
     fun stateVectorWritersRejectValuesOutsideTheJavaScriptSafeIntegerRange() {
         val unsafe = YJS_MAX_SAFE_INTEGER + 1

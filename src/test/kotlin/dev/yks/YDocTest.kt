@@ -11,7 +11,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class YDocTest {
+internal class YDocTest {
     @Test
     fun defaultGettersAndGenericGetMatchUpstreamRootCreation() {
         val genericDoc = YDoc(clientId = 1)

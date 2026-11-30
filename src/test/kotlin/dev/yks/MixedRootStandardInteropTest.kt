@@ -7,7 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertTrue
 
-class MixedRootStandardInteropTest {
+internal class MixedRootStandardInteropTest {
     @Test
     fun `strict documents relay legacy mixed roots as genuine upstream Yjs updates`() {
         val inputs = generateUpdates()

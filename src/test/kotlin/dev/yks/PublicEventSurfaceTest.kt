@@ -7,7 +7,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class PublicEventSurfaceTest {
+internal class PublicEventSurfaceTest {
     @Test
     fun eventItemsAreStableLinkedViewsOfTheDocumentStore() {
         val doc = YDoc(clientId = 1)

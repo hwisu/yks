@@ -7,7 +7,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class PreliminaryTypeParityTest {
+internal class PreliminaryTypeParityTest {
     @Test
     fun publicConstructorsBufferWritesWithoutCreatingStructs() {
         val array = YArray().also { it.push("a", "b") }

@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-class XmlAnswerDocStandardInteropTest {
+internal class XmlAnswerDocStandardInteropTest {
     @Test
     fun `preliminary XML AnswerDoc state is a genuine Yjs update`() {
         val document = YDoc(clientId = 1)

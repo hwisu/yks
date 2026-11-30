@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 
-class YTextDeltaTest {
+internal class YTextDeltaTest {
     @Test
     fun insertWithAttributesRendersAsDelta() {
         val doc = YDoc(clientId = 1)

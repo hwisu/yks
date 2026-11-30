@@ -6,7 +6,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class RootContentTypeMaterializationTest {
+internal class RootContentTypeMaterializationTest {
     @Test
     fun unopenedAmbiguousRootsStayUndecidedUntilAConcreteGetterIsUsed() {
         val source = YDoc(clientId = 1)

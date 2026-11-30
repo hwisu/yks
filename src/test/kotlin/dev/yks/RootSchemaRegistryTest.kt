@@ -7,7 +7,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class RootSchemaRegistryTest {
+internal class RootSchemaRegistryTest {
     @Test
     fun schemasMaterializeAllAmbiguousRootKindsBeforeV1AndV2Integration() {
         val sources = rootSchemaSources()

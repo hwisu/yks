@@ -8,7 +8,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class IdMapTest {
+internal class IdMapTest {
     private val a1 = createContentAttribute("user", "a")
     private val a2 = createContentAttribute("user", "b")
     private val a3 = createContentAttribute("time", 1)

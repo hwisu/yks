@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 @Tag("yjs-interop")
-class CodecValueInteropTest {
+internal class CodecValueInteropTest {
     private val projectDirectory = Path.of(System.getProperty("user.dir"))
 
     @Test

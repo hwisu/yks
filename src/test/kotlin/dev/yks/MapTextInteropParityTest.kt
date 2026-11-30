@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 @Tag("yjs-interop")
-class MapTextInteropParityTest {
+internal class MapTextInteropParityTest {
     private val projectDirectory: Path = Path.of(System.getProperty("user.dir"))
 
     private fun fixture(name: String): ByteArray = Files.readAllBytes(

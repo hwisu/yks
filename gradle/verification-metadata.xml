@@ -3,6 +3,10 @@
    <configuration>
       <verify-metadata>true</verify-metadata>
       <verify-signatures>false</verify-signatures>
+      <trusted-artifacts>
+         <trust file=".*-javadoc[.]jar" regex="true" reason="IDE/LSP sync downloads documentation; builds never consume it."/>
+         <trust file=".*-sources[.]jar" regex="true" reason="IDE/LSP sync downloads sources; builds never consume them."/>
+      </trusted-artifacts>
    </configuration>
    <components>
       <component group="com.google.code.gson" name="gson" version="2.11.0">

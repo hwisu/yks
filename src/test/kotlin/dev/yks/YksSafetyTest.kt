@@ -11,7 +11,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class YksSafetyTest {
+internal class YksSafetyTest {
     @Test
     fun malformedExternalBytesUseStableDecodingExceptions() {
         val updateError = assertFailsWith<YksDecodingException> {

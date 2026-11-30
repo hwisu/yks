@@ -6,7 +6,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-class EventHandlerTest {
+internal class EventHandlerTest {
     @Test
     fun eventHandlerCanBeConstructedDirectly() {
         val handler = EventHandler<String, Int>()

@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class PublicApiParityTest {
+internal class PublicApiParityTest {
     @Test
     fun yjs14AttributionManagerNamesResolveToRendererImplementations() {
         val previous = YDoc(clientId = 1, gc = false)

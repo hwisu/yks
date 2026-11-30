@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
 
 @Tag("yjs-interop")
-class YjsDifferentialFuzzTest {
+internal class YjsDifferentialFuzzTest {
     private val projectDirectory = Path.of(System.getProperty("user.dir"))
     private val base64Decoder = Base64.getDecoder()
 

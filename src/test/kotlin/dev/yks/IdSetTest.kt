@@ -7,7 +7,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class IdSetTest {
+internal class IdSetTest {
     @Test
     fun constructorInputsAndPublicViewsCannotCorruptNormalizedState() {
         val sourceRanges = mutableListOf(IdRange(5, 1), IdRange(0, 2))

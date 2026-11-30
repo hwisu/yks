@@ -10,7 +10,7 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.assertTimeoutPreemptively
 
-class CodecValueCorrectnessTest {
+internal class CodecValueCorrectnessTest {
     @Test
     fun largeContentDeletedRangesPreserveTheirFullClockLength() {
         listOf(1L shl 32, (1L shl 32) + 1).forEach { length ->

@@ -6,7 +6,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class IdApiTest {
+internal class IdApiTest {
     @Test
     fun createIDAndCompareIDsMirrorYjsNaming() {
         val id: ID = createID(1, 2)

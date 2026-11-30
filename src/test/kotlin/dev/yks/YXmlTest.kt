@@ -7,7 +7,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class YXmlTest {
+internal class YXmlTest {
     @Test
     fun toDOMBuildsW3cNodesWithHooksAndBindingAssociations() {
         val doc = YDoc(clientId = 1)

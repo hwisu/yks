@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 
-class Lib0CodecTest {
+internal class Lib0CodecTest {
     @Test
     fun signedVarIntsMatchLib0GoldenBytes() {
         val fixtures = linkedMapOf(

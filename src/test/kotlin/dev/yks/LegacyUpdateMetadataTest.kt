@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class LegacyUpdateMetadataTest {
+internal class LegacyUpdateMetadataTest {
     @Test
     fun privateUpdateV2PreservesGcAndClockContinuityMetadata() {
         val item = StoreItem(

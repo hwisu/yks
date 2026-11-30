@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-class DecoderDepthSecurityTest {
+internal class DecoderDepthSecurityTest {
     private var previousLimit: String? = null
 
     @BeforeTest

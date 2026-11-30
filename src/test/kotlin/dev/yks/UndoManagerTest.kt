@@ -10,7 +10,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class UndoManagerTest {
+internal class UndoManagerTest {
     @Test
     fun undoAndRedoOnlyChangeItemsInScopeWithinAMixedTransaction() {
         val doc = YDoc(clientId = 1)

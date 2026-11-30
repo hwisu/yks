@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
 @Tag("yjs-interop")
-class YjsOracleVersionTest {
+internal class YjsOracleVersionTest {
     @Test
     fun installedOracleMatchesTheExactPackagePin() {
         val projectDirectory = Path.of(System.getProperty("yks.projectDirectory", System.getProperty("user.dir")))

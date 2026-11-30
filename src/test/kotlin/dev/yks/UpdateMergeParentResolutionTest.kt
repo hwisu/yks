@@ -10,7 +10,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
 
-class UpdateMergeParentResolutionTest {
+internal class UpdateMergeParentResolutionTest {
     @Test
     fun mergedBaselineAndNestedIncrementalUseGenuineStandardUpdates() {
         val updates = nestedMapUpdates()

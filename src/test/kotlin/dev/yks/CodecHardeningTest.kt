@@ -6,7 +6,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-class CodecHardeningTest {
+internal class CodecHardeningTest {
     @Test
     fun zeroLengthGcAndSkipAreRejectedByEveryStandardUpdateUtility() {
         for (v2 in listOf(false, true)) {

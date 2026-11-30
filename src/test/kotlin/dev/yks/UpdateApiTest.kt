@@ -12,7 +12,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-class UpdateApiTest {
+internal class UpdateApiTest {
     @Test
     fun topLevelApplyAndEncodeHelpersMirrorDocumentMethods() {
         val source = YDoc(clientId = 1, gc = false)

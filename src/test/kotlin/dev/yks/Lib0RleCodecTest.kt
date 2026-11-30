@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
-class Lib0RleCodecTest {
+internal class Lib0RleCodecTest {
     @Test
     fun byteRleMatchesLib0() {
         val encoder = Lib0ByteRleEncoder()

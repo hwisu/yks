@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotSame
 
-class YTypeCloneTest {
+internal class YTypeCloneTest {
     @Test
     fun arrayCloneCanBeInsertedIntoAnotherDocWithNestedTypes() {
         val source = YDoc(clientId = 1)

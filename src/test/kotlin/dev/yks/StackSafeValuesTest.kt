@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
-class StackSafeValuesTest {
+internal class StackSafeValuesTest {
     @Test
     fun deeplyNestedSharedTypesAreDeletedAndCollectedWithoutStackGrowth() {
         val depth = 50_000
