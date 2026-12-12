@@ -148,7 +148,7 @@ val consumerSmokeTest: TaskProvider<GradleBuild> = tasks.register<GradleBuild>("
 }
 
 val consumerKotlinCompatibilityTest: TaskProvider<Exec> = tasks.register<Exec>("consumerKotlinCompatibilityTest") {
-    description = "Consumes the published YKS artifact with Norric's Kotlin compiler baseline."
+    description = "Consumes the published YKS artifact with the Kotlin 2.3.21 compiler baseline."
     group = LifecycleBasePlugin.VERIFICATION_GROUP
     dependsOn("publishToMavenLocal")
     mustRunAfter(consumerSmokeTest)

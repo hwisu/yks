@@ -605,7 +605,7 @@ fn run() -> OracleResult<()> {
             bundle.write_to(&directory)?;
             middle_skip.write_to(&directory)?;
             println!(
-                "generated and verified {} Yrs 0.28.1 fixtures in {}",
+                "generated and verified {} Yrs 0.28.2 fixtures in {}",
                 bundle.entries().len() + middle_skip.entries().len(),
                 directory.display()
             );
@@ -621,7 +621,7 @@ fn run() -> OracleResult<()> {
             verify_bundle(&bundle)?;
             verify_official_regressions()?;
             println!(
-                "verified Kotlin fixture bundle with Yrs 0.28.1: {}",
+                "verified Kotlin fixture bundle with Yrs 0.28.2: {}",
                 directory.display()
             );
             Ok(())
@@ -630,7 +630,7 @@ fn run() -> OracleResult<()> {
             require(args.next().is_none(), usage())?;
             verify_bundle(&generate_bundle()?)?;
             verify_official_regressions()?;
-            println!("Yrs 0.28.1 oracle self-test passed");
+            println!("Yrs 0.28.2 oracle self-test passed");
             Ok(())
         }
         _ => failure(usage()),

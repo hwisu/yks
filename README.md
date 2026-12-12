@@ -85,7 +85,7 @@ Use `encodeStateAsUpdateV2` and `applyUpdateV2` when both peers use V2.
 | --- | --- | --- |
 | Yjs | `13.6.33` | Shared document behavior and V1/V2 updates |
 | `@y/y` | `14.0.0-rc.29` | V1/V2 updates and the experimental Kotlin `Node` facade |
-| Yrs | `0.28.1` | Bidirectional V1/V2 updates with UTF-16 offsets |
+| Yrs | `0.28.2` | Bidirectional V1/V2 updates with UTF-16 offsets |
 | `y-protocols` | `1.0.7` | Awareness updates, heartbeats, and expiry |
 
 The library also supports snapshots, relative positions, typed schemas, and update
@@ -95,7 +95,7 @@ nesting limit. Release history is in the [changelog](CHANGELOG.md).
 
 ## Build and verification
 
-The Gradle wrapper uses Gradle 9.8.2 and Kotlin 2.4.21. Run the JVM unit suite with
+The Gradle wrapper uses Gradle 9.9.4 and Kotlin 2.4.21. Run the JVM unit suite with
 `./gradlew test` on JDK 21. Cross-language verification also uses Node.js 22+ and
 Rust 1.99.0. The standalone consumer checks compile against YKS with Kotlin 2.4.21
 and 2.3.21.

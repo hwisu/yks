@@ -1,6 +1,6 @@
 # Yrs interoperability oracle
 
-This directory pins the official Rust Yjs port, Yrs `0.28.1`, as an independent
+This directory pins the official Rust Yjs port, Yrs `0.28.2`, as an independent
 wire and CRDT oracle for YKS. Yjs remains the normative implementation when the
 two upstream implementations differ.
 
@@ -32,7 +32,7 @@ different struct packing.
 
 For dependency advisories, run `cargo audit --file interop/yrs-oracle/Cargo.lock`
 with cargo-audit installed. CI fails on vulnerabilities but allows maintenance
-warnings. Yrs 0.28.1 still depends on `smallstr` 0.3.1, which is unmaintained
+warnings. Yrs 0.28.2 still depends on `smallstr` 0.3.1, which is unmaintained
 ([RUSTSEC-2026-0215](https://rustsec.org/advisories/RUSTSEC-2026-0215.html)). No patched
 version is available; this dependency is used only by the test oracle and is not
 included in the published JVM library.
