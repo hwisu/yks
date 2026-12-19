@@ -134,6 +134,81 @@ internal class YDocTest {
     }
 
     @Test
+    fun fullUpdatesIntegrateOnlyTheUnknownSuffixOfPackedContent() {
+        for (v2 in listOf(false, true)) {
+            val source = YDoc(clientId = 1)
+            val target = YDoc(clientId = 2)
+            fun sync() {
+                if (v2) target.applyUpdateV2(encodeStateAsUpdateV2(source)) else target.applyUpdate(source.encodeStateAsUpdate())
+            }
+            val text = source.getText("t")
+            text.insert(0, "a")
+            sync()
+            text.insert(1, "b😀")
+            val updates = mutableListOf<ByteArray>()
+            target.observeUpdates { update, _ -> updates.add(update) }
+            repeat(2) { sync() }
+            assertEquals("ab😀", target.getText("t").toString())
+            assertEquals(source.stateVector(), target.stateVector())
+            assertEquals(1, updates.size)
+            assertNull(target.store.pendingStructs)
+            val array = source.getArray("a")
+            array.push(listOf(1, 2))
+            sync()
+            array.push(listOf(3, 4))
+            sync()
+            assertEquals(array.toList(), target.getArray("a").toList())
+            assertEquals(source.stateVector(), target.stateVector())
+            integrityCheck(target)
+        }
+    }
+
+    @Test
+    fun overlappingFullUpdatesAlsoWorkInOneTransaction() {
+        val source = YDoc(clientId = 1)
+        val target = YDoc(clientId = 2)
+        val text = source.getText("body")
+        text.insert(0, "a")
+        val first = source.encodeStateAsUpdate()
+        text.insert(1, "b")
+        target.transact {
+            target.applyUpdate(first)
+            target.applyUpdate(source.encodeStateAsUpdate())
+        }
+        assertEquals("ab", target.getText("body").toString())
+        assertEquals(source.stateVector(), target.stateVector())
+    }
+
+    @Test
+    fun newSuffixWithTheLocalClientIdTriggersCollisionHandling() {
+        val source = YDoc(clientId = 1)
+        val target = YDoc(clientId = 1)
+        source.getText("body").insert(0, "ab")
+        target.getText("body").insert(0, "a")
+        target.applyUpdate(source.encodeStateAsUpdate())
+        assertEquals("ab", target.getText("body").toString())
+        assertNotEquals(source.clientId, target.clientId)
+    }
+
+    @Test
+    fun pendingPackedUpdateCanGrowBeforeItsPrefixArrives() {
+        val source = YDoc(clientId = 1)
+        val target = YDoc(clientId = 2)
+        val text = source.getText("t")
+        text.insert(0, "a")
+        val first = source.encodeStateAsUpdate()
+        val vector = source.encodeStateVector()
+        text.insert(1, "b")
+        target.applyUpdate(source.encodeStateAsUpdate(vector))
+        text.insert(2, "c")
+        target.applyUpdate(source.encodeStateAsUpdate(vector))
+        target.applyUpdate(first)
+        assertEquals("abc", target.getText("t").toString())
+        assertNull(target.store.pendingStructs)
+        assertEquals(source.stateVector(), target.stateVector())
+    }
+
+    @Test
     fun outOfOrderUpdatesAreIntegratedWhenDependenciesArrive() {
         val source = YDoc(clientId = 1)
         val target = YDoc(clientId = 2)

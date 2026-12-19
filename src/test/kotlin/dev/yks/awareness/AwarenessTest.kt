@@ -4,9 +4,11 @@ import dev.yks.BinaryEncoder
 import dev.yks.YDoc
 import dev.yks.YValue
 import dev.yks.YksDecodingException
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -15,6 +17,89 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 internal class AwarenessTest {
+    @Test
+    fun encodingPairsEachStateWithItsOwnClockDuringAConcurrentEdit() {
+        val readingClients = CountDownLatch(1)
+        val edited = CountDownLatch(1)
+        val clients = object : AbstractList<Long>() {
+            override val size = 1
+            override fun get(index: Int): Long {
+                readingClients.countDown()
+                check(edited.await(5, TimeUnit.SECONDS))
+                return 1L
+            }
+        }
+        val before = state("before")
+        val after = state("after")
+        awareness(1, MutableClock(0)).use { source ->
+            source.setLocalState(before)
+            val pool = Executors.newSingleThreadExecutor()
+            val update = try {
+                val pending = pool.submit<ByteArray> { source.encodeUpdate(clients) }
+                assertTrue(readingClients.await(5, TimeUnit.SECONDS))
+                source.setLocalState(after)
+                edited.countDown()
+                pending.get(5, TimeUnit.SECONDS)
+            } finally {
+                edited.countDown()
+                pool.shutdownNow()
+            }
+            awareness(2, MutableClock(0)).use { target ->
+                target.applyUpdate(update, ProviderOrigin)
+                val clock = target.getMeta().getValue(1).clock
+                assertEquals(mapOf(1L to before, 2L to after).getValue(clock), target.getStates()[1])
+                target.applyUpdate(source.encodeUpdate(), ProviderOrigin)
+                assertEquals(after, target.getStates()[1])
+            }
+        }
+    }
+
+    @Test
+    fun explicitAwarenessStatesCanStillProjectOrRemoveAClient() {
+        awareness(1, MutableClock(0)).use { source ->
+            source.setLocalState(state("private"))
+            awareness(2, MutableClock(0)).use { target ->
+                val projected = encodeAwarenessUpdate(source, states = mapOf(1L to state("public")))
+                target.applyUpdate(projected, ProviderOrigin)
+                assertEquals(state("public"), target.getStates()[1])
+                target.applyUpdate(encodeAwarenessUpdate(source, states = emptyMap()), ProviderOrigin)
+                assertFalse(1L in target.getStates())
+                assertEquals(state("private"), source.getLocalState())
+            }
+        }
+    }
+
+    @Test
+    fun scheduledMaintenanceSurvivesAThrowingUpdateListener() {
+        val now = AtomicLong(0)
+        val firstHeartbeat = CountDownLatch(1)
+        val nextHeartbeat = CountDownLatch(1)
+        val timeout = CountDownLatch(1)
+        val options = AwarenessOptions(clock = AwarenessClock(now::get), checkIntervalMillis = 10)
+        Awareness(YDoc(clientId = 1), options).use { target ->
+            awareness(2, MutableClock(0)).use { source ->
+                source.setLocalState(state("remote"))
+                target.applyUpdate(source.encodeUpdate(), ProviderOrigin)
+            }
+            target.onUpdate { event ->
+                if (1L in event.changes.updated) {
+                    if (firstHeartbeat.count > 0) {
+                        firstHeartbeat.countDown()
+                        error("first heartbeat failed")
+                    }
+                    nextHeartbeat.countDown()
+                }
+                if (2L in event.changes.removed) timeout.countDown()
+            }
+            now.set(15_000)
+            assertTrue(firstHeartbeat.await(5, TimeUnit.SECONDS))
+            now.set(30_000)
+            assertTrue(nextHeartbeat.await(5, TimeUnit.SECONDS))
+            assertTrue(timeout.await(5, TimeUnit.SECONDS))
+            assertFalse(2L in target.getStates())
+        }
+    }
+
     @Test
     fun concurrentFieldEditsPreserveEveryIndependentAdditionAndRemoval() {
         val fields = (0 until 8).map { "field-$it" }

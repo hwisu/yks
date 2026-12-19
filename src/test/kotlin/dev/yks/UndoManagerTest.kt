@@ -12,6 +12,75 @@ import kotlin.test.assertTrue
 
 internal class UndoManagerTest {
     @Test
+    fun mergedUndoCancelsOnlyTheInsertedPartOfAPackedDeletion() {
+        for (gc in listOf(true, false)) {
+            for (start in listOf(0, 2)) {
+                val doc = YDoc(clientId = 1, gc = gc)
+                val text = doc.getText("body")
+                text.insert(0, "abc")
+                val undo = UndoManager(text, UndoManagerOptions(captureTimeoutMillis = Long.MAX_VALUE))
+                text.insert(3, "D")
+                text.delete(start, text.length - start)
+                assertEquals(1, undo.undoStackSize)
+                repeat(2) {
+                    undo.undo()
+                    assertEquals("abc", text.toString())
+                    undo.redo()
+                    assertEquals("abc".take(start), text.toString())
+                }
+            }
+        }
+    }
+
+    @Test
+    fun undoPreservesAGapForAPreviouslyDeletedCharacter() {
+        for (gc in listOf(true, false)) {
+            val doc = YDoc(clientId = 1, gc = gc)
+            val text = doc.getText("body")
+            val peer = YDoc(clientId = 2)
+            doc.observeUpdates { update, _ -> peer.applyUpdate(update) }
+            text.insert(0, "abc")
+            val undo = UndoManager(text)
+            text.delete(1, 1)
+            undo.stopCapturing()
+            text.delete(0, 2)
+            repeat(2) {
+                undo.undo()
+                assertEquals("ac", text.toString())
+                undo.undo()
+                assertEquals("abc", text.toString())
+                assertEquals("abc", peer.getText("body").toString())
+                undo.redo()
+                assertEquals("ac", text.toString())
+                undo.redo()
+                assertEquals("", text.toString())
+            }
+        }
+    }
+
+    @Test
+    fun undoRestoresAnInteriorInsertionBetweenRepackedNeighbors() {
+        val doc = YDoc(clientId = 1)
+        val text = doc.getText("body")
+        text.insert(0, "abc")
+        val undo = UndoManager(text, UndoManagerOptions(captureTimeoutMillis = 0))
+        text.insert(1, "D")
+        text.delete(1, 1)
+        text.delete(0, 3)
+
+        repeat(2) {
+            undo.undo()
+            assertEquals("abc", text.toString())
+            undo.undo()
+            assertEquals("aDbc", text.toString())
+            undo.redo()
+            assertEquals("abc", text.toString())
+            undo.redo()
+            assertEquals("", text.toString())
+        }
+    }
+
+    @Test
     fun undoAndRedoOnlyChangeItemsInScopeWithinAMixedTransaction() {
         val doc = YDoc(clientId = 1)
         val title = doc.getText("title")

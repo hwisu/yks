@@ -2651,7 +2651,7 @@ public class YDoc(
                         contiguousOrigin != null -> contiguousOrigin
                         source.content is ItemContent.NativeTextFormat ->
                             source.origin?.let { restoredByOriginal[it] } ?: source.origin?.let(::followRedone)
-                        original.anchorAfterOriginal -> source.origin?.let { restoredByOriginal[it] } ?: source.id
+                        original.anchorAfterOriginal -> source.id
                         else -> source.origin?.let { restoredByOriginal[it] } ?: source.origin?.let(::followRedone)
                     },
                     rightOrigin = when {
@@ -2924,21 +2924,24 @@ public class YDoc(
     }
 
     private fun integrateRemote(items: List<StoreItem>) {
-        val storeInitiallyEmpty = currentTransaction?.beforeState?.isEmpty() == true
+        // Earlier applyUpdate calls may have populated the store within this transaction.
+        val storeInitiallyEmpty = store.stateVector().isEmpty()
         val textFormatParents = linkedSetOf<String>()
         val changedMapKeys = ParentKeySet()
         store.prepareBulkSequenceIntegration(items)
         if (pendingItems.isEmpty() && storeInitiallyEmpty) {
             items.forEach { item -> pendingItems.add(resolveRemoteParentAlias(item, checkStoreAnchors = false)) }
-        } else if (pendingItems.isEmpty()) {
-            items.forEach { item ->
-                if (!store.contains(item.id)) pendingItems.add(resolveRemoteParentAlias(item))
-            }
         } else {
-            val pendingIds = pendingItems.mapTo(hashSetOf()) { item -> item.id }
+            // An append can repack a known prefix and new clocks into a single struct.
+            // The same overlap can occur while an earlier update still awaits its origin.
+            val pendingClocks = pendingItems.takeIf { it.isNotEmpty() }?.toIdSet()
             items.forEach { item ->
-                if (!store.contains(item.id) && pendingIds.add(item.id)) {
-                    pendingItems.add(resolveRemoteParentAlias(item))
+                val clock = store.getClock(item.id.client)
+                val suffix = if (item.id.clock >= clock) item else item.sliceFromClock(clock) ?: return@forEach
+                if (pendingClocks == null) {
+                    pendingItems.add(resolveRemoteParentAlias(suffix))
+                } else {
+                    suffix.excludingClocks(pendingClocks).forEach { pendingItems.add(resolveRemoteParentAlias(it)) }
                 }
             }
         }
@@ -3300,7 +3303,7 @@ public class YDoc(
 
     private fun avoidClientIdCollision(update: DocumentUpdate) {
         val hasUnknownStructFromCurrentClient = update.items.any { item ->
-            item.id.client == clientId && !store.contains(item.id)
+            item.id.client == clientId && item.clockEnd() > store.getClock(clientId)
         }
         if (!hasUnknownStructFromCurrentClient) return
         val reservedClients = buildSet {
@@ -5135,9 +5138,12 @@ public class YDoc(
         val positions = mutableMapOf<Id, Int>()
         items.groupBy { restore -> restore.item.parent }.forEach { (parent, restores) ->
             val restoredIds = restores.mapTo(hashSetOf()) { restore -> restore.item.id }
+            // Original anchors must preserve gaps for earlier deletions. Reverse entries
+            // use visible neighbors, so only visible items separate their runs.
+            val useOriginalPositions = restores.any { it.anchorAfterOriginal }
             var position = 0
             sequence(parent).forEach { item ->
-                if (!item.deleted || item.id in restoredIds) {
+                if (useOriginalPositions || !item.deleted || item.id in restoredIds) {
                     if (item.id in restoredIds) positions[item.id] = position
                     position++
                 }
@@ -5892,12 +5898,6 @@ public class YTransactionEvent internal constructor(
 
 public typealias Transaction = YTransaction
 public typealias TransactionEvent = YTransactionEvent
-
-private fun List<StoreItem>.toIdSet(): IdSet {
-    val idSet = createIdSet()
-    forEach { item -> idSet.add(item.id, item.length) }
-    return idSet
-}
 
 private fun List<StoreItem>.logicalEventItemCount(): Int = fold(0L) { count, item ->
     val increment = when (item.content) {

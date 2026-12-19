@@ -1095,7 +1095,7 @@ public fun diffUpdateV2Lossless(update: ByteArray, encodedStateVector: ByteArray
     return UpdateCodec.encodeV2Lossless(DocumentUpdate(filtered, decoded.deleteSet))
 }
 
-private fun StoreItem.sliceFromClock(targetClock: Long): StoreItem? {
+internal fun StoreItem.sliceFromClock(targetClock: Long): StoreItem? {
     val end = checkedClockAdd(id.clock, length)
     if (end <= targetClock) return null
     if (id.clock >= targetClock) return this

@@ -323,6 +323,19 @@ internal fun StoreItem.clockRangeView(startClock: Long, endClock: Long): StoreIt
 
 internal fun StoreItem.clockEnd(): Long = checkedClockAdd(id.clock, length, "item clock end")
 
+internal fun List<StoreItem>.toIdSet(): IdSet {
+    val idSet = createIdSet()
+    forEach { item -> idSet.add(item.id, item.length) }
+    return idSet
+}
+
+internal fun StoreItem.excludingClocks(excluded: IdSet): List<StoreItem> {
+    if (!excluded.intersects(id, length)) return listOf(this)
+    return excluded.slice(id.client, id.clock, length).mapNotNull { range ->
+        if (range.exists) null else sliceClocks(range.clock, range.clock + range.len)
+    }
+}
+
 internal fun StoreItem.sliceClocks(startClock: Long, endClock: Long): StoreItem {
     val itemEnd = checkedClockAdd(id.clock, length, "item end")
     require(startClock >= id.clock && startClock < itemEnd && endClock > startClock && endClock <= itemEnd) {

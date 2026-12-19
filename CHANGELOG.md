@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.22 — 2026-12-20
+
+- Fixed V1 and V2 synchronization when a full update contains both previously received text or array elements and new content. Overlapping updates now retain the new content even when an earlier update is still pending.
+- Fixed undo after appending text and deleting it together with older text in one capture interval. Undo restores only the original text.
+- Preserved character order across repeated undo and redo when separate edits deleted a middle character and its neighbors.
+- Made Awareness encoding capture each client's state and clock together so a concurrent edit cannot give stale data a newer clock.
+- Kept automatic Awareness heartbeats and expiry checks running after a listener throws. The scheduler logs the failure.
+- Restored the dependency checksums needed to build YKS and the standalone consumer with an empty Gradle cache. Updated Gradle to 9.9.4 and the Yrs interoperability tests to 0.28.2.
+
 ## 0.2.21 — 2026-11-30
 
 - Kept the original exception from `undoContentIds` when closing its temporary `UndoManager` also throws. The close failure is now attached as a suppressed exception instead of replacing it.

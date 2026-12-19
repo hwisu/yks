@@ -559,19 +559,21 @@ public class UndoManager private constructor(
             ?: stackItem.deletedItems
         deletedItems.forEach { deletedById[it.item.id] = it.copy(item = it.item.copy(deleted = false)) }
 
-        val insertedAndDeleted = insertedById.keys.intersect(deletedById.keys)
-        insertedAndDeleted.forEach {
-            insertedById.remove(it)
-            deletedById.remove(it)
-        }
-
+        // Transaction cleanup may pack new text together with older clocks. A later
+        // deletion can cover both, so cancel the intersection even when starts differ.
+        val inserts = insertedById.values.toList()
+        val deletes = deletedById.values.toList()
+        val deletionIds = if (inserts.isEmpty() || deletes.isEmpty()) null else stackItem.deletes
+        val cancelled = deletionIds?.let { intersectSets(inserts.toIdSet(), it) }?.takeUnless { it.isEmpty() }
         return StackItem(
-            insertedItems = insertedById.values.toList(),
-            deletedItems = deletedById.values.toList(),
+            insertedItems = if (cancelled == null) inserts else inserts.flatMap { it.excludingClocks(cancelled) },
+            deletedItems = if (cancelled == null) deletes else deletes.flatMap { restore ->
+                restore.item.excludingClocks(cancelled).map { restore.copy(item = it) }
+            },
         ).also { normalized ->
             normalized.meta.putAll(stackItem.meta)
             normalized.deletionsBeforeCancellation = stackItem.deletionsBeforeCancellation
-                ?: if (insertedAndDeleted.isNotEmpty()) stackItem.deletes else null
+                ?: if (cancelled != null) deletionIds else null
         }
     }
 
@@ -674,12 +676,6 @@ public fun redoItem(
         .firstOrNull()
         ?: return null
     return restored.toItemStruct(doc).also { restoredItem -> keepItem(doc, restoredItem, keep = true) }
-}
-
-private fun List<StoreItem>.toIdSet(): IdSet {
-    val idSet = createIdSet()
-    forEach { item -> idSet.add(item.id, item.length) }
-    return idSet
 }
 
 private fun IdSet.rangeLengthAsInt(): Int = ranges()

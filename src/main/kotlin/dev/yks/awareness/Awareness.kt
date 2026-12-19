@@ -187,7 +187,7 @@ public class Awareness(
         Subscription { synchronized(lock) { destroyListeners.remove(listener) } }
     }
 
-    public fun encodeUpdate(clients: Collection<Long> = getStates().keys): ByteArray =
+    public fun encodeUpdate(clients: Collection<Long>? = null): ByteArray =
         encodeAwarenessUpdate(this, clients)
 
     public fun applyUpdate(update: ByteArray, origin: AwarenessOrigin) {
@@ -206,7 +206,18 @@ public class Awareness(
         close()
     }
 
-    internal fun metaFor(clientId: Long): AwarenessClientMeta? = synchronized(lock) { metaByClient[clientId] }
+    internal fun snapshotEntries(clients: Collection<Long>?): List<AwarenessWireEntry> {
+        // Iterate caller-owned collections outside the lock. Only the state/clock pairs
+        // must be captured together, before JSON encoding or any other caller code runs.
+        val requested = clients?.toList()
+        return synchronized(lock) {
+            (requested ?: statesByClient.keys).map { id ->
+                requireSafeClientId(id)
+                val meta = checkNotNull(metaByClient[id]) { "missing awareness metadata for client $id" }
+                AwarenessWireEntry(id, meta.clock, statesByClient[id])
+            }
+        }
+    }
 
     internal fun applyEntries(entries: List<AwarenessWireEntry>, origin: AwarenessOrigin) {
         val pending = synchronized(lock) {
@@ -267,7 +278,7 @@ public class Awareness(
                 null
             }
         }
-        heartbeat?.let(::emit)
+        heartbeat?.let(::emitMaintenanceEvents)
         val timeouts = synchronized(lock) {
             if (destroyed || destroying) return
             val staleClients = metaByClient.entries.asSequence()
@@ -279,7 +290,17 @@ public class Awareness(
             if (staleClients.isEmpty()) return
             removeStatesLocked(staleClients, AwarenessOrigin.Timeout)
         }
-        emit(timeouts)
+        emitMaintenanceEvents(timeouts)
+    }
+
+    private fun emitMaintenanceEvents(pending: PendingEvents) {
+        try {
+            emit(pending)
+        } catch (error: Exception) {
+            // An exception escaping a fixed-delay task cancels all future checks.
+            System.getLogger(Awareness::class.java.name)
+                .log(System.Logger.Level.WARNING, "Awareness maintenance listener failed", error)
+        }
     }
 
     private fun setLocalStateLocked(state: AwarenessState?, origin: AwarenessOrigin): PendingEvents {
@@ -379,17 +400,16 @@ public class Awareness(
 
 public fun encodeAwarenessUpdate(
     awareness: Awareness,
-    clients: Collection<Long> = awareness.getStates().keys,
-    states: Map<Long, AwarenessState> = awareness.getStates(),
+    clients: Collection<Long>? = null,
+    states: Map<Long, AwarenessState>? = null,
 ): ByteArray {
+    val entries = awareness.snapshotEntries(clients)
     val encoder = BinaryEncoder()
-    encoder.writeVarUInt(clients.size.toLong())
-    clients.forEach { clientId ->
-        requireSafeClientId(clientId)
-        val meta = checkNotNull(awareness.metaFor(clientId)) { "missing awareness metadata for client $clientId" }
-        encoder.writeVarUInt(clientId)
-        encoder.writeVarUInt(meta.clock)
-        encoder.writeString(encodeAwarenessState(states[clientId]))
+    encoder.writeVarUInt(entries.size.toLong())
+    entries.forEach { entry ->
+        encoder.writeVarUInt(entry.clientId)
+        encoder.writeVarUInt(entry.clock)
+        encoder.writeString(encodeAwarenessState(if (states == null) entry.state else states[entry.clientId]))
     }
     return encoder.toByteArray()
 }

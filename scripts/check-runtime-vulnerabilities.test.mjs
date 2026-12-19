@@ -5,6 +5,24 @@ import path from "node:path";
 import test from "node:test";
 import { checkMavenDependencies, collectMavenDependencies } from "./check-runtime-vulnerabilities.mjs";
 
+test("both Gradle builds verify BOM POMs needed on a cold cache", () => {
+  const root = path.resolve(import.meta.dirname, "..");
+  const lock = fs.readFileSync(path.join(root, "gradle.lockfile"), "utf8");
+  const coroutines = lock.match(/^org\.jetbrains\.kotlinx:kotlinx-coroutines-core-jvm:([^=]+)=/mu)[1];
+  const junit = lock.match(/^org\.junit:junit-bom:([^=]+)=/mu)[1];
+  const missing = [];
+  for (const dir of ["gradle", "consumer-smoke/gradle"]) {
+    const xml = fs.readFileSync(path.join(root, dir, "verification-metadata.xml"), "utf8");
+    const poms = [`kotlinx-coroutines-bom-${coroutines}.pom`];
+    if (dir === "gradle") poms.push(`junit-bom-${junit}.pom`);
+    for (const pom of poms) {
+      const artifact = xml.split(`<artifact name="${pom}">`)[1]?.split("</artifact>")[0];
+      if (!/<sha256 value="[a-f0-9]{64}"/u.test(artifact)) missing.push(`${dir}: ${pom}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
 test("checks consumer plugins and build dependencies even when runtime dependencies are clean", async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "yks-dependency-audit-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
