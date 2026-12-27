@@ -7,7 +7,7 @@ such as cursors and online status separately.
 
 ## Installation
 
-To install YKS `0.2.22` from GitHub Packages, store a classic
+To install YKS `0.2.23` from GitHub Packages, store a classic
 personal access token with `read:packages` in `~/.gradle/gradle.properties`.
 
 ```properties
@@ -34,7 +34,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 // build.gradle.kts
-dependencies { implementation("dev.yks:yks:0.2.22") }
+dependencies { implementation("dev.yks:yks:0.2.23") }
 ```
 
 ## Synchronize two documents
@@ -68,6 +68,9 @@ Use `encodeStateAsUpdateV2` and `applyUpdateV2` when both peers use V2.
   update receive it before the follow-up update is delivered.
 - Concurrent `Awareness.setLocalStateField` and `removeLocalStateField` calls preserve
   edits to distinct fields. Use `setLocalState` to replace the whole local presence state.
+- If a listener throws during `YDoc.destroy()`, cleanup continues and the first
+  failure is rethrown. Awareness still notifies update listeners when a change
+  listener throws, including the offline notification during shutdown.
 
 ## Production notes
 
@@ -84,7 +87,7 @@ Use `encodeStateAsUpdateV2` and `applyUpdateV2` when both peers use V2.
 | Peer | Tested version | Coverage |
 | --- | --- | --- |
 | Yjs | `13.6.33` | Shared document behavior and V1/V2 updates |
-| `@y/y` | `14.0.0-rc.29` | V1/V2 updates and the experimental Kotlin `Node` facade |
+| `@y/y` | `14.0.0-rc.31` | V1/V2 updates and the experimental Kotlin `Node` facade |
 | Yrs | `0.28.2` | Bidirectional V1/V2 updates with UTF-16 offsets |
 | `y-protocols` | `1.0.7` | Awareness updates, heartbeats, and expiry |
 

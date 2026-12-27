@@ -66,7 +66,7 @@ for (const [name, Y, getText] of [
 
   test(`${name} empty-block behavior documents the stricter YKS input policy`, () => {
     // Yrs 0.28.1 and YKS reject these malformed structs. Yjs currently decodes
-    // them; rc.29's multi-update merge throws. Do not mistake this for valid wire data.
+    // them; rc.31's multi-update merge throws. Do not mistake this for valid wire data.
     for (const ref of [0, 10]) {
       const bytes = Uint8Array.of(1, 1, 96, 0, ref, 0, 0)
       assert.equal(Y.decodeUpdate(bytes).structs[0].length, 0)

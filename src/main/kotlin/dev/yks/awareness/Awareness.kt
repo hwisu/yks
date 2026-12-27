@@ -360,13 +360,13 @@ public class Awareness(
         }
 
     private fun emit(pending: PendingEvents) {
-        pending.change?.let { event ->
-            val listeners = synchronized(lock) { changeListeners.toList() }
-            callAllYksCallbacks(listeners) { listener -> listener(event) }
-        }
-        pending.update?.let { event ->
-            val listeners = synchronized(lock) { updateListeners.toList() }
-            callAllYksCallbacks(listeners) { listener -> listener(event) }
+        // Providers forward updates even if a local change listener fails.
+        val events = listOf(pending.change to changeListeners, pending.update to updateListeners)
+        callAllYksCallbacks(events) { (event, channel) ->
+            if (event != null) {
+                val listeners = synchronized(lock) { channel.toList() }
+                callAllYksCallbacks(listeners) { listener -> listener(event) }
+            }
         }
     }
 
@@ -377,8 +377,12 @@ public class Awareness(
             destroyListeners.toList()
         }
         try {
-            callAllYksCallbacks(listeners) { listener -> listener(this) }
-            emit(setLocalStateLocked(null, AwarenessOrigin.Local))
+            callAllYksCallbacks(
+                listOf(
+                    { callAllYksCallbacks(listeners) { listener -> listener(this) } },
+                    { emit(setLocalStateLocked(null, AwarenessOrigin.Local)) },
+                ),
+            )
         } finally {
             synchronized(lock) {
                 destroyed = true

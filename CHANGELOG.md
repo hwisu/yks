@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.23 — 2026-12-28
+
+- Fixed document cleanup when a destroy listener throws. YKS now finishes closing the other root types and subdocuments, notifies document listeners, and releases event handlers before rethrowing the first failure.
+- Kept Awareness updates flowing to peers when a change listener throws. Closing Awareness still sends the offline update if a destroy listener fails.
+- Updated the experimental Yjs 14 interoperability tests to `@y/y` 14.0.0-rc.31. The cursor test now renders a captured set of content IDs after deletion. Refreshed both lib0 versions and the Yrs test dependency lockfile.
+
 ## 0.2.22 — 2026-12-20
 
 - Fixed V1 and V2 synchronization when a full update contains both previously received text or array elements and new content. Overlapping updates now retain the new content even when an earlier update is still pending.

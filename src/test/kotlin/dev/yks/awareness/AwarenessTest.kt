@@ -14,6 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 internal class AwarenessTest {
@@ -269,6 +270,44 @@ internal class AwarenessTest {
         }
         assertFailsWith<IllegalArgumentException> {
             AwarenessState("undefined" to YValue.Undefined)
+        }
+    }
+
+    @Test
+    fun changeListenerFailureDoesNotPreventSendingAnUpdate() {
+        awareness(1, MutableClock(0)).use { source ->
+            awareness(2, MutableClock(0)).use { target ->
+                val failure = IllegalStateException("change")
+                val subscription = source.onChange { throw failure }
+                source.onUpdate {
+                    if (1L in it.changes.updated) target.applyUpdate(source.encodeUpdate(), ProviderOrigin)
+                }
+
+                val thrown = assertFailsWith<IllegalStateException> { source.setLocalState(state("Ada")) }
+                subscription.close()
+                assertSame(failure, thrown)
+                assertEquals(state("Ada"), target.getStates()[1])
+            }
+        }
+    }
+
+    @Test
+    fun destroySendsOfflineEvenIfDestroyAndChangeListenersThrow() {
+        val source = awareness(1, MutableClock(0))
+        source.setLocalState(state("Ada"))
+        awareness(2, MutableClock(0)).use { target ->
+            target.applyUpdate(source.encodeUpdate(), ProviderOrigin)
+            val failure = IllegalStateException("destroy")
+            source.onDestroy { throw failure }
+            source.onChange { error("change") }
+            source.onUpdate { target.applyUpdate(source.encodeUpdate(it.changes.removed), ProviderOrigin) }
+
+            val thrown = assertFailsWith<IllegalStateException> { source.doc.destroy() }
+            assertSame(failure, thrown)
+            assertEquals("change", thrown.suppressed.single().message)
+            assertNull(source.getLocalState())
+            assertFalse(1L in target.getStates())
+            source.close()
         }
     }
 

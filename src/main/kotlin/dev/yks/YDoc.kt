@@ -489,16 +489,28 @@ public class YDoc(
         val childSubdocs = getSubdocs()
         val sharedTypes = (rootTypes.values + unopenedRootEntries.values).distinctBy { it.name }
         isDestroyed = true
-        sharedTypes.forEach { type -> type.destroy() }
-        childSubdocs.forEach { subdoc ->
-            subdoc.parentDocs.remove(this)
-            subdoc.destroy()
+        // Destruction is one-shot. A failing listener must not strand siblings or
+        // prevent document-level subscribers (including Awareness) from closing.
+        val callbacks = mutableListOf<() -> Unit>()
+        sharedTypes.forEach { type -> callbacks.add { type.destroy() } }
+        childSubdocs.forEach { child ->
+            callbacks.add {
+                child.parentDocs.remove(this)
+                child.destroy()
+            }
         }
-        val parentDocsToNotify = parentDocs.toList()
-        parentDocsToNotify.forEach { parent -> parent.handleSubdocDestroyed(this) }
-        parentDocs.clear()
-        emitDocEvent(YDocEvent(name = "destroy"))
-        clearEventHandlers()
+        callbacks.add {
+            callAllYksCallbacks(parentDocs.toList()) { parent -> parent.handleSubdocDestroyed(this) }
+        }
+        callbacks.add {
+            parentDocs.clear()
+            emitDocEvent(YDocEvent(name = "destroy"))
+        }
+        try {
+            callAllYksCallbacks(callbacks)
+        } finally {
+            clearEventHandlers()
+        }
     }
 
     private fun clearEventHandlers() {

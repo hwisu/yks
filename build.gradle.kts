@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "dev.yks"
-version = providers.gradleProperty("releaseVersion").getOrElse("0.2.22-SNAPSHOT")
+version = providers.gradleProperty("releaseVersion").getOrElse("0.2.23-SNAPSHOT")
 
 dependencyLocking {
     lockAllConfigurations()

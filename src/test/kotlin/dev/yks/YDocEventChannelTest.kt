@@ -408,6 +408,33 @@ internal class YDocEventChannelTest {
     }
 
     @Test
+    fun destroyFinishesAllStagesAndReleasesListenersAfterFailures() {
+        val doc = YDoc(clientId = 1)
+        val root = doc.getText("body")
+        val child = YDoc(guid = "child")
+        val siblings = doc.getMap("children")
+        siblings.setAttr("child", child)
+        val first = IllegalStateException("root")
+        val seen = mutableListOf<String>()
+        root.on("destroy") { throw first }
+        root.on("custom") { seen.add("stale root") }
+        child.on("destroy") { error("child") }
+        doc.onDoc("destroy") { error("doc") }
+        doc.on("destroy") { seen.add("destroy") }
+        doc.on("custom") { seen.add("stale doc") }
+
+        val failure = assertFailsWith<IllegalStateException> { doc.destroy() }
+        assertSame(first, failure)
+        assertEquals(listOf("child", "doc"), failure.suppressed.map { it.message })
+        assertTrue(siblings.isDestroyed)
+        assertTrue(child.isDestroyed)
+        doc.destroy()
+        root.emit("custom")
+        doc.emit("custom")
+        assertEquals(listOf("destroy"), seen)
+    }
+
+    @Test
     fun destroyUnregistersDocumentEventHandlersAfterDestroyEvent() {
         val doc = YDoc(clientId = 1)
         val array = doc.getArray("items")

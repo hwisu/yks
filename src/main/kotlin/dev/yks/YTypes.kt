@@ -433,9 +433,12 @@ public sealed class AbstractYType(
         rendererChangeSubscription = null
         activeRenderer = baseRenderer
         clearCache()
-        emitTypeEvent(YTypeEvent(name = "destroy", target = this))
-        eventListeners?.clear()
-        doc.removeTypeSnapshotInterest(this)
+        try {
+            emitTypeEvent(YTypeEvent(name = "destroy", target = this))
+        } finally {
+            eventListeners?.clear()
+            doc.removeTypeSnapshotInterest(this)
+        }
     }
 
     internal fun emit(event: YEvent) {
